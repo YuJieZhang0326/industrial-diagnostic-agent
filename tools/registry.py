@@ -1,0 +1,136 @@
+
+from tools.database import (
+    query_battery_status,
+    query_battery_history,
+    query_battery_ranking,
+    query_battery_statistics,
+    query_battery_anomalies
+)
+
+
+BATTERY_ID = {
+    "type": "string",
+    "description": "电池编号，例如 B0005、B0006、B0007、B0018"
+}
+
+
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "query_battery_status",
+            "description": "查询指定电池最新一条循环记录及健康状态。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "battery_id": BATTERY_ID
+                },
+                "required": ["battery_id"],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "query_battery_history",
+            "description": "查询指定电池最近若干次循环的历史记录，用于分析健康变化趋势。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "battery_id": BATTERY_ID,
+                    "limit": {
+                        "type": "integer",
+                        "description": "查询记录数量，默认20条",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "default": 20
+                    }
+                },
+                "required": ["battery_id"],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "query_battery_ranking",
+            "description": "按照最新SOH从低到高排列所有电池，用于健康排名和风险筛查。",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "query_battery_statistics",
+            "description": "查询电池完整历史统计，包括平均SOH、最低SOH、温度和低SOH记录占比。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "battery_id": BATTERY_ID
+                },
+                "required": ["battery_id"],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "query_battery_anomalies",
+            "description": "根据相邻循环SOH变化幅度检测异常波动，不代表已确认的电池故障。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "battery_id": BATTERY_ID,
+                    "threshold": {
+                        "type": "number",
+                        "description": "SOH变化阈值，单位为百分点，默认3.0",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100,
+                        "default": 3.0
+                    }
+                },
+                "required": ["battery_id"],
+                "additionalProperties": False
+            }
+        }
+    }
+]
+
+
+TOOL_REGISTRY = {
+    "query_battery_status": query_battery_status,
+    "query_battery_history": query_battery_history,
+    "query_battery_ranking": query_battery_ranking,
+    "query_battery_statistics": query_battery_statistics,
+    "query_battery_anomalies": query_battery_anomalies
+}
+
+
+if __name__ == "__main__":
+    schema_names = {
+        tool["function"]["name"]
+        for tool in TOOLS
+    }
+
+    registry_names = set(TOOL_REGISTRY.keys())
+
+    assert len(TOOLS) == len(schema_names)
+    assert schema_names == registry_names
+    assert all(callable(func) for func in TOOL_REGISTRY.values())
+
+    print("===== AVAILABLE TOOLS =====")
+
+    for name in TOOL_REGISTRY:
+        print(name)
+
+    print(f"\nTotal tools: {len(TOOLS)}")
+    print("Tool registry validation: PASSED")
+

@@ -1,54 +1,52 @@
 
 import json
 import os
+import sqlite3
 
 from llm.client import create_client
-from tools.battery import get_battery_status
+from tools.registry import TOOLS, TOOL_REGISTRY
 
 
-TOOLS = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_battery_status",
-            "description": (
-                "根据电池编号查询电池健康状态、"
-                "循环次数和温度。"
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "battery_id": {
-                        "type": "string",
-                        "description": "电池编号"
-                    }
-                },
-                "required": ["battery_id"],
-                "additionalProperties": False
-            }
-        }
-    }
-]
+SYSTEM_PROMPT = """
+你是一名工业电池健康分析助手。
 
+你的数据来源是 NASA Battery Aging Dataset，
+包含 B0005、B0006、B0007、B0018 四块实验电池。
 
-TOOL_REGISTRY = {
-    "get_battery_status": get_battery_status
-}
+你可以通过工具查询：
+1. 电池最新健康状态
+2. 电池历史循环记录
+3. 电池健康排名
+4. 电池历史统计信息
+5. SOH 异常波动
+
+必须遵守以下规则：
+
+- 涉及具体电池数据时，必须调用工具。
+- 不得编造电池编号、数值或查询结果。
+- 如果需要比较多块电池，应调用相关工具。
+- 如果工具返回错误，应明确说明。
+- SOH 的单位为百分比。
+- SOH 的变化量使用百分点表示。
+- 最新状态指数据库中的最后一次实验记录，
+  不代表实时设备监测结果。
+- 风险等级属于项目演示性分级规则。
+- 异常波动不代表已经确认的电池故障。
+- 不得将实验数据分析作为工业安全认证。
+- 使用中文回答，必要时使用表格。
+"""
 
 
 def run_agent(question: str) -> str:
+    if not question.strip():
+        raise ValueError("Question cannot be empty")
+
     client = create_client()
 
     messages = [
         {
             "role": "system",
-            "content": (
-                "你是一名工业电池健康分析助手。"
-                "查询具体电池时必须使用工具。"
-                "工具返回的数据均为模拟数据。"
-                "不得编造数据，不得作出安全认证。"
-                "如果找不到电池，请明确说明。"
-            )
+            "content": SYSTEM_PROMPT
         },
         {
             "role": "user",
@@ -56,7 +54,9 @@ def run_agent(question: str) -> str:
         }
     ]
 
-    for step in range(5):
+    for step in range(8):
+
+        print(f"\n[Agent Step] {step + 1}")
 
         response = client.chat.completions.create(
             model=os.getenv(
@@ -89,6 +89,11 @@ def run_agent(question: str) -> str:
                 if name not in TOOL_REGISTRY:
                     raise ValueError("Unknown tool")
 
+                if not isinstance(arguments, dict):
+                    raise ValueError(
+                        "Tool arguments must be an object"
+                    )
+
                 print(f"[Tool Call] {name}")
                 print(f"[Arguments] {arguments}")
 
@@ -97,7 +102,14 @@ def run_agent(question: str) -> str:
                 )
 
             except (ValueError, TypeError) as exc:
-                result = {"error": str(exc)}
+                result = {
+                    "error": str(exc)
+                }
+
+            except (sqlite3.Error, FileNotFoundError):
+                result = {
+                    "error": "Database unavailable"
+                }
 
             print(f"[Tool Result] {result}")
 
@@ -110,7 +122,9 @@ def run_agent(question: str) -> str:
                 )
             })
 
-    raise RuntimeError("Maximum agent steps exceeded")
+    raise RuntimeError(
+        "Maximum agent steps exceeded"
+    )
 
 
 if __name__ == "__main__":
