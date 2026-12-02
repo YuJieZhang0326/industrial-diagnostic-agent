@@ -201,9 +201,10 @@ def test_registry_consistency():
         for tool in TOOLS
     ]
 
-    assert len(schema_names) == 5
-    assert len(set(schema_names)) == 5
+    assert len(schema_names) == 6
+    assert len(set(schema_names)) == 6
     assert set(schema_names) == set(TOOL_REGISTRY)
+    assert "estimate_battery_soh" in TOOL_REGISTRY
 
 
 def test_registry_functions_callable():

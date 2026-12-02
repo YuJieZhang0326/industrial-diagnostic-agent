@@ -1,4 +1,4 @@
-
+from tools.ml import estimate_battery_soh
 from tools.database import (
     query_battery_status,
     query_battery_history,
@@ -15,6 +15,27 @@ BATTERY_ID = {
 
 
 TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "estimate_battery_soh",
+            "description": (
+                "使用XGBoost模型，根据指定电池最后一次"
+                "完整放电循环的9个特征估计SOH，"
+                "并与实际实验记录比较，计算估计误差。"
+                "适用于历史放电后的健康状态估计，"
+                "不用于预测未来寿命或工业安全认证。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "battery_id": BATTERY_ID
+                },
+                "required": ["battery_id"],
+                "additionalProperties": False
+            }
+        }
+    },
     {
         "type": "function",
         "function": {
@@ -110,7 +131,8 @@ TOOL_REGISTRY = {
     "query_battery_history": query_battery_history,
     "query_battery_ranking": query_battery_ranking,
     "query_battery_statistics": query_battery_statistics,
-    "query_battery_anomalies": query_battery_anomalies
+    "query_battery_anomalies": query_battery_anomalies,
+    "estimate_battery_soh": estimate_battery_soh
 }
 
 

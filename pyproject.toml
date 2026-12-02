@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165.0",
+    "joblib==1.5.3",
     "langchain>=1.5.2",
     "langchain-openai>=1.8.5",
     "langgraph>=1.2.24",
@@ -14,8 +15,10 @@ dependencies = [
     "pandas>=3.1.1",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "scikit-learn==1.9.0",
     "sqlalchemy>=2.1.9",
     "uvicorn[standard]>=0.54.0",
+    "xgboost==3.3.0",
 ]
 
 [dependency-groups]

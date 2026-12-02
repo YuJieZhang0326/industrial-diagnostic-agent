@@ -217,3 +217,39 @@ if __name__ == "__main__":
         ensure_ascii=False
     ))
 
+def get_latest_model_record(battery_id: str) -> dict | None:
+    """Retrieve the latest complete record for model inference."""
+
+    import sqlite3
+    from contextlib import closing
+
+    with closing(get_connection()) as conn:
+
+        conn.row_factory = sqlite3.Row
+
+        row = conn.execute(
+            """
+            SELECT
+                battery_id,
+                cycle,
+                ambient_temperature,
+                mean_voltage,
+                min_voltage,
+                max_voltage,
+                mean_current,
+                mean_temperature,
+                max_temperature,
+                discharge_time,
+                soh
+            FROM battery_cycles
+            WHERE battery_id = ?
+            ORDER BY cycle DESC
+            LIMIT 1
+            """,
+            (battery_id,)
+        ).fetchone()
+
+        if row is None:
+            return None
+
+        return dict(row)
