@@ -1,3 +1,4 @@
+from tools.anomaly import detect_battery_ml_anomalies
 from tools.ml import estimate_battery_soh
 from tools.database import (
     query_battery_status,
@@ -15,6 +16,34 @@ BATTERY_ID = {
 
 
 TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "detect_battery_ml_anomalies",
+            "description": (
+                "使用SOH规则检测、Z-Score和Isolation Forest"
+                "对指定电池进行多维联合异常筛查，"
+                "返回异常评分、异常数量、主要偏离特征"
+                "以及复核优先级。"
+                "异常候选不代表已确认的设备故障。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "battery_id": BATTERY_ID,
+                    "limit": {
+                        "type": "integer",
+                        "description": "返回异常明细的最大数量，不影响检测范围",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "default": 10
+                    }
+                },
+                "required": ["battery_id"],
+                "additionalProperties": False
+            }
+        }
+    },
     {
         "type": "function",
         "function": {
@@ -132,7 +161,8 @@ TOOL_REGISTRY = {
     "query_battery_ranking": query_battery_ranking,
     "query_battery_statistics": query_battery_statistics,
     "query_battery_anomalies": query_battery_anomalies,
-    "estimate_battery_soh": estimate_battery_soh
+    "estimate_battery_soh": estimate_battery_soh,
+    "detect_battery_ml_anomalies": detect_battery_ml_anomalies
 }
 
 

@@ -196,15 +196,21 @@ def test_unknown_battery(tool):
 # =====================================
 
 def test_registry_consistency():
+
     schema_names = [
         tool["function"]["name"]
         for tool in TOOLS
     ]
 
-    assert len(schema_names) == 6
-    assert len(set(schema_names)) == 6
+    assert len(schema_names) == 7
+
+    assert len(set(schema_names)) == 7
+
     assert set(schema_names) == set(TOOL_REGISTRY)
+
     assert "estimate_battery_soh" in TOOL_REGISTRY
+
+    assert "detect_battery_ml_anomalies" in TOOL_REGISTRY
 
 
 def test_registry_functions_callable():

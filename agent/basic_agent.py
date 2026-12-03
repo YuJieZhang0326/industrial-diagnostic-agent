@@ -20,6 +20,7 @@ SYSTEM_PROMPT = """
 5. SOH 异常波动
 6. 使用 XGBoost 模型估计电池 SOH，并比较实际值与估计值
 必须遵守以下规则：
+7. 使用规则检测、Z-Score和Isolation Forest进行多维联合异常筛查
 
 - 涉及具体电池数据时，必须调用工具。
 - 不得编造电池编号、数值或查询结果。
@@ -41,6 +42,17 @@ SYSTEM_PROMPT = """
 - 不得根据有限的温度记录排除热失控风险。
 - 不得将相关性或特征重要性解释为因果关系。
 - 不得依据实验数据直接判定实际设备可以安全运行。
+- 用户要求多维异常检测时，必须调用detect_battery_ml_anomalies工具。
+- 必须区分SOH规则异常、Z-Score异常和Isolation Forest异常。
+- Isolation Forest异常评分越高，表示模型判定的异常程度越高。
+- 异常评分不是故障概率。
+- 复核优先级不代表故障严重程度或设备安全风险等级。
+- most_deviant_feature表示Z-Score偏离最大的特征，不代表确定的故障原因。
+- 训练电池的检测结果属于训练集内检测。
+- B0018属于非训练电池，但已用于探索性模型评估。
+- 不得将未触发异常阈值描述为设备绝对正常。
+- 必须区分异常候选总数与返回的异常明细数量。
+- 没有真实故障标签时，不得编造准确率、精确率、召回率或F1分数。
 """
 
 
@@ -113,10 +125,13 @@ def run_agent(question: str) -> str:
                     "error": str(exc)
                 }
 
-            except (sqlite3.Error, FileNotFoundError):
-                result = {
-                    "error": "Database unavailable"
-                }
+            except sqlite3.Error:
+                 result = {"error": "Database unavailable"}
+
+            except FileNotFoundError:
+                 result = {
+                     "error": "Required database or model file unavailable"
+                 }
 
             print(f"[Tool Result] {result}")
 
