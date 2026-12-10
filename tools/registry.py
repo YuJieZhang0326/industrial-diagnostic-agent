@@ -1,3 +1,4 @@
+from tools.knowledge import search_battery_knowledge
 from tools.anomaly import detect_battery_ml_anomalies
 from tools.ml import estimate_battery_soh
 from tools.database import (
@@ -16,6 +17,38 @@ BATTERY_ID = {
 
 
 TOOLS = [
+
+    {
+        "type": "function",
+        "function": {
+            "name": "search_battery_knowledge",
+            "description": (
+                "检索工业电池专业知识库。"
+                "适用于SOH、SOC、电池老化、XGBoost、"
+                "Isolation Forest、Z-Score、模型误差及诊断局限。"
+                "返回知识片段、来源和相似度分数。"
+                "不能替代实际电池数据查询或模型计算。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "需要检索的专业知识问题"
+                    },
+                    "top_k": {
+                        "type": "integer",
+                        "description": "返回知识片段数量",
+                        "minimum": 1,
+                        "maximum": 10,
+                        "default": 3
+                    }
+                },
+                "required": ["query"],
+                "additionalProperties": False
+            }
+        }
+    },
     {
         "type": "function",
         "function": {
@@ -156,6 +189,7 @@ TOOLS = [
 
 
 TOOL_REGISTRY = {
+    "search_battery_knowledge": search_battery_knowledge,
     "query_battery_status": query_battery_status,
     "query_battery_history": query_battery_history,
     "query_battery_ranking": query_battery_ranking,

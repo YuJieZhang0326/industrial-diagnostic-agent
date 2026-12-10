@@ -97,7 +97,7 @@ def test_tool_adapter():
         for tool in LANGCHAIN_TOOLS
     }
 
-    assert len(tools) == 7
+    assert len(tools) == 8
     assert set(tools) == set(TOOL_REGISTRY)
 
     for spec in TOOLS:
@@ -180,7 +180,7 @@ def test_no_tool_workflow():
 
     assert len(extract_tool_messages(result)) == 0
 
-    assert len(model.bound_tools) == 7
+    assert len(model.bound_tools) == 8
 
 
 def test_single_tool_public_interface(

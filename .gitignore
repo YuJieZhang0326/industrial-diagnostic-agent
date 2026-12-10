@@ -30,3 +30,7 @@ data/processed/*.db-*
 
 # Local model artifacts
 artifacts/*.joblib
+
+
+# Generated RAG vector index
+knowledge/index/
