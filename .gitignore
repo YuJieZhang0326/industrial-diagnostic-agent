@@ -34,3 +34,6 @@ artifacts/*.joblib
 
 # Generated RAG vector index
 knowledge/index/
+
+# Generated evaluation reports
+evaluation/reports/

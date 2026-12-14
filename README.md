@@ -184,3 +184,196 @@ Battery B0018 diagnostic example:
 - Retrieved knowledge is sent to the remote LLM during answer generation.
 - The OpenMP configuration is a compatibility workaround.
 - This project is not an industrial safety certification system.
+
+
+---
+
+## Day 7 — Agent Evaluation
+
+### Overview
+
+The project includes an evaluation framework for measuring
+Agent tool selection, argument correctness, retrieval quality,
+numerical accuracy, citation traceability and performance.
+
+The framework separates workflow execution success from
+answer correctness and semantic faithfulness.
+
+### Evaluation Architecture
+
+```mermaid
+flowchart TD
+    A[Golden Dataset] --> B[Pydantic Validation]
+    B --> C[Evaluation Runner]
+    C --> D[DeepSeek and LangGraph]
+    D --> E[Raw Execution Report]
+    E --> F[Tool Metrics]
+    E --> G[Retrieval Metrics]
+    E --> H[Numerical Metrics]
+    E --> I[Citation Metrics]
+    E --> J[Performance Metrics]
+    F --> K[Report Generator]
+    G --> K
+    H --> K
+    I --> K
+    J --> K
+    L[Manual Faithfulness Review] --> K
+    K --> M[JSON and Markdown Reports]
+```
+
+### Evaluation Modules
+
+| Module | Responsibility |
+|---|---|
+| evaluation/dataset_loader.py | Dataset schema and reference validation |
+| evaluation/runner.py | Real Agent execution and trace collection |
+| evaluation/metrics.py | Tool selection and argument evaluation |
+| evaluation/retrieval_metrics.py | Hit Rate, Recall and MRR |
+| evaluation/numerical_metrics.py | Context-aware numerical extraction |
+| evaluation/citation_metrics.py | Citation traceability |
+| evaluation/performance_metrics.py | Latency and execution statistics |
+| evaluation/report.py | Comprehensive report generation |
+
+### Golden Dataset
+
+Version 1.0.0 contains six development evaluation cases:
+
+- SQL database queries
+- XGBoost SOH estimation
+- Multi-method anomaly detection
+- RAG knowledge retrieval
+- Combined industrial diagnosis
+- General conversation without tool calls
+
+The dataset defines expected tools, argument constraints,
+reference numbers, numerical tolerances, relevant chunk IDs
+and citation requirements.
+
+### Evaluation Results
+
+Baseline development evaluation, December 14, 2026.
+
+| Metric | Result | Coverage |
+|---|---|---|
+| Completion rate | 100% | 6/6 cases |
+| Tool task pass rate | 100% | 6/6 cases |
+| Macro tool recall | 100% | 5 applicable cases |
+| Macro tool precision | 100% | 5 applicable cases |
+| Argument accuracy | 100% | 6/6 checks |
+| Hit Rate@3 | 100% | 1 annotated case |
+| Recall@3 | 100% | 2/2 relevant chunks |
+| MRR@3 | 1.0000 | 1 annotated case |
+| Numerical accuracy | 100% | 8/8 checks |
+| Citation precision | 100% | 10/10 citations |
+| Citation coverage | 100% | 2/2 required cases |
+| Citation task pass rate | 100% | 2/2 cases |
+| Tool execution success rate | 100% | 8/8 calls |
+
+### Performance Results
+
+| Metric | Result |
+|---|---|
+| Mean latency | 3.7672 s |
+| P50 latency | 3.2729 s |
+| P95 latency | 6.5180 s |
+| Minimum latency | 1.8040 s |
+| Maximum latency | 6.5180 s |
+| Total case execution time | 22.6030 s |
+| Total LLM calls | 11 |
+| Total tool calls | 8 |
+| Average LLM calls | 1.8333 |
+| Average tool calls | 1.3333 |
+
+The slowest case was EVAL_004, the RAG knowledge query.
+
+### Manual Faithfulness Review
+
+- EVAL_004: PASS. Core technical conclusions agree
+  with retrieved evidence.
+- EVAL_005: PASS_WITH_CAVEATS. Core numerical conclusions
+  and diagnostic limitations are correct, but the SOH
+  anomaly rule should explicitly use absolute changes.
+  Not all individual tool-output claims were independently checked.
+
+### Evaluator Validation
+
+The initial numerical evaluator scored seven out of eight
+checks correctly.
+
+Manual inspection identified a scoring-rule limitation:
+the evaluator did not recognize the Chinese expression
+for percentage points without a preceding quantifier.
+
+The extraction rules were improved without changing
+the original Agent answers, reference values or tolerances.
+
+After the correction, eight out of eight checks passed.
+Positive and negative test cases were added to validate
+the revised scoring logic.
+
+### Usage
+
+Validate the evaluation dataset:
+
+```bash
+./scripts/run_project.sh python -m evaluation.dataset_loader
+```
+
+Run a single evaluation case:
+
+```bash
+./scripts/run_project.sh python -m evaluation.runner --case EVAL_001
+```
+
+Run the complete evaluation dataset:
+
+```bash
+./scripts/run_project.sh python -m evaluation.runner
+```
+
+Generate an evaluation report from a saved raw report:
+
+```bash
+./scripts/run_project.sh python -m evaluation.report \
+  --report evaluation/reports/raw_run_TIMESTAMP.json \
+  --k 3
+```
+
+Replace TIMESTAMP with the actual generated report filename.
+
+Running the evaluation runner requires DeepSeek API access.
+Scoring existing reports does not require additional API calls.
+
+Generated reports are local evaluation artifacts.
+
+### Automated Testing
+
+Day 7 added 41 evaluation tests covering:
+
+- Dataset schema validation
+- Execution trace extraction
+- Missing tools and incorrect arguments
+- Retrieval ranking metrics
+- Numerical extraction and signed errors
+- Missing and unsupported citations
+- Latency statistics
+- Comprehensive report generation
+
+All 41 evaluation tests passed in the dedicated test suite.
+
+The project now contains 220 automated test cases.
+
+Full regression suite: 220 passed in 2.63 seconds.
+
+### Limitations
+
+- The six cases form a small development evaluation dataset.
+- Only one case has retrieval relevance annotations.
+- Numerical scoring uses rule-based extraction.
+- Scoring rules were refined using the development run.
+- Citation traceability does not prove semantic faithfulness.
+- Manual review is not an automated faithfulness score.
+- Single-run latency does not establish long-term stability.
+- P95 uses the nearest-rank method.
+- LLM call counts do not measure token consumption.
+- Evaluation results do not constitute industrial safety certification.

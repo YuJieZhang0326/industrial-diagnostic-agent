@@ -1,0 +1,162 @@
+
+{
+  "dataset_name": "industrial_diagnostic_golden_dataset",
+  "version": "1.0.0",
+  "description": "Golden evaluation dataset for the industrial diagnostic agent",
+  "cases": [
+    {
+      "case_id": "EVAL_001",
+      "category": "database",
+      "difficulty": "easy",
+      "question": "查询B0018电池最新实验周期和实际SOH。",
+      "expected_tools": [
+        "query_battery_status"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "cycle",
+          "value": 132,
+          "tolerance": 0,
+          "unit": "cycle"
+        },
+        {
+          "name": "actual_soh",
+          "value": 72.2937,
+          "tolerance": 0.05,
+          "unit": "%"
+        }
+      ],
+      "reference_answer": "B0018最新实验周期为132，实际SOH为72.2937%。"
+    },
+    {
+      "case_id": "EVAL_002",
+      "category": "machine_learning",
+      "difficulty": "medium",
+      "question": "使用XGBoost估计B0018电池的SOH，并给出估计误差。",
+      "expected_tools": [
+        "estimate_battery_soh"
+      ],
+      "expected_arguments": {
+        "estimate_battery_soh": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "predicted_soh",
+          "value": 74.7442,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "signed_error",
+          "value": 2.4505,
+          "tolerance": 0.05,
+          "unit": "pp"
+        }
+      ],
+      "reference_answer": "估计SOH为74.7442%，比实际SOH高2.4505个百分点。"
+    },
+    {
+      "case_id": "EVAL_003",
+      "category": "anomaly_detection",
+      "difficulty": "medium",
+      "question": "使用多方法联合异常检测分析B0018电池，共发现多少个异常候选？",
+      "expected_tools": [
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "anomaly_candidates",
+          "value": 7,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "共发现7个异常候选，但异常候选不等于已确认故障。"
+    },
+    {
+      "case_id": "EVAL_004",
+      "category": "rag",
+      "difficulty": "medium",
+      "question": "请检索知识库，解释Isolation Forest的异常评分是否等于故障概率。",
+      "expected_tools": [
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "relevant_chunk_ids": [
+        "anomaly_detection.md:3",
+        "anomaly_detection.md:6"
+      ],
+      "citation_required": true,
+      "reference_answer": "Isolation Forest异常评分不是故障概率，也不能直接证明电池发生故障。"
+    },
+    {
+      "case_id": "EVAL_005",
+      "category": "combined_diagnosis",
+      "difficulty": "hard",
+      "question": "查询B0018实际SOH，使用XGBoost估计SOH，进行联合异常检测，并检索知识库解释诊断局限。",
+      "expected_tools": [
+        "query_battery_status",
+        "estimate_battery_soh",
+        "detect_battery_ml_anomalies",
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0018"
+        },
+        "estimate_battery_soh": {
+          "battery_id": "B0018"
+        },
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "actual_soh",
+          "value": 72.2937,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "predicted_soh",
+          "value": 74.7442,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "anomaly_candidates",
+          "value": 7,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "citation_required": true,
+      "reference_answer": "实际SOH为72.2937%，估计SOH为74.7442%，存在7个异常候选。诊断结果不能作为工业安全认证。"
+    },
+    {
+      "case_id": "EVAL_006",
+      "category": "general_conversation",
+      "difficulty": "easy",
+      "question": "你好，请简单介绍一下你自己，不需要查询数据。",
+      "expected_tools": [],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "我是一个工业电池智能诊断助手。"
+    }
+  ]
+}
+
