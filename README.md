@@ -377,3 +377,262 @@ Full regression suite: 220 passed in 2.63 seconds.
 - P95 uses the nearest-rank method.
 - LLM call counts do not measure token consumption.
 - Evaluation results do not constitute industrial safety certification.
+
+
+---
+
+## Day 8 — FastAPI Backend
+
+### Overview
+
+The project exposes its industrial battery diagnostic
+capabilities through a FastAPI HTTP service.
+
+The backend integrates database queries, machine learning,
+LangGraph orchestration, RAG retrieval and multi-turn
+conversation management.
+
+The API documentation uses Chinese descriptions while
+maintaining English identifiers and endpoint paths.
+
+### Backend Architecture
+
+```mermaid
+flowchart TD
+    A[Client / Swagger / Streamlit] --> B[Request Logging Middleware]
+    B --> C[FastAPI Application]
+    C --> D[System Routes]
+    C --> E[Battery Routes]
+    C --> F[Agent Routes]
+    C --> G[Session Routes]
+    C --> H[Global Exception Handlers]
+    E --> I[SQLite and ML Services]
+    F --> J[LangGraph Agent]
+    G --> K[Session Manager]
+    K --> L[InMemorySaver]
+    K --> J
+    J --> M[DeepSeek]
+    J --> N[Business Tools]
+    N --> I
+    N --> O[RAG and FAISS]
+```
+
+### Backend Modules
+
+| Module | Responsibility |
+|---|---|
+| api/main.py | Application configuration and route registration |
+| api/schemas.py | Pydantic request and response models |
+| api/battery_routes.py | Database and machine learning endpoints |
+| api/agent_routes.py | Stateless AI diagnostic endpoint |
+| api/session_manager.py | Conversation state and session management |
+| api/session_routes.py | Multi-turn conversation endpoints |
+| api/error_handlers.py | Unified Chinese error responses |
+| api/middleware.py | Request tracing and latency logging |
+
+### REST API Endpoints
+
+| Method | Endpoint | Function |
+|---|---|---|
+| GET | / | System information |
+| GET | /health | Web service health check |
+| GET | /api/batteries/{battery_id}/status | Latest battery status |
+| GET | /api/batteries/{battery_id}/history | Historical cycle records |
+| GET | /api/batteries/{battery_id}/soh | XGBoost SOH estimation |
+| GET | /api/batteries/{battery_id}/anomalies | Multi-method anomaly screening |
+| POST | /api/agent/chat | Stateless AI diagnosis |
+| POST | /api/agent/sessions | Create a conversation session |
+| POST | /api/agent/sessions/{session_id}/chat | Multi-turn AI diagnosis |
+
+### Start the Backend
+
+```bash
+./scripts/run_project.sh python -m uvicorn api.main:app \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --no-access-log
+```
+
+Local service addresses:
+
+- Swagger UI: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
+- OpenAPI schema: http://127.0.0.1:8000/openapi.json
+- Health check: http://127.0.0.1:8000/health
+
+### API Examples
+
+Query the latest battery status:
+
+```bash
+curl http://127.0.0.1:8000/api/batteries/B0018/status
+```
+
+Estimate battery SOH:
+
+```bash
+curl http://127.0.0.1:8000/api/batteries/B0018/soh
+```
+
+Send an AI diagnostic question:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/agent/chat \
+  -H "Content-Type: application/json" \
+  -d '{"question":"请分析B0018电池的健康状态"}'
+```
+
+Create a conversation session:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/agent/sessions
+```
+
+Send a question using the returned session ID:
+
+```bash
+curl -X POST \
+  http://127.0.0.1:8000/api/agent/sessions/SESSION_ID/chat \
+  -H "Content-Type: application/json" \
+  -d '{"question":"查询B0018电池的实际SOH"}'
+```
+
+Replace SESSION_ID with the actual returned session ID.
+
+Agent endpoints require DeepSeek API access.
+Direct battery endpoints do not call the LLM.
+
+### Session Management
+
+The session manager generates UUID-based session IDs and
+uses LangGraph InMemorySaver to retain conversation history.
+
+Each session maps to an independent LangGraph thread ID.
+
+Multi-turn conversation was verified through real Agent
+requests, including follow-up questions without explicitly
+repeating the battery identifier.
+
+Cross-session context isolation was verified using a real
+LangGraph checkpointer with deterministic simulated model
+responses.
+
+A process-wide lock serializes stateful Agent requests.
+
+### Request Validation and Error Handling
+
+Agent questions are limited to 1-2000 characters after
+whitespace trimming.
+
+Unknown request fields and incorrect data types are rejected.
+
+| HTTP Status | Meaning |
+|---|---|
+| 200 | Successful request |
+| 201 | Session created |
+| 404 | Resource not found |
+| 405 | Method not allowed |
+| 422 | Request validation failed |
+| 500 | Internal processing error |
+
+Validation errors use a custom Chinese response structure.
+
+Internal error details are not exposed in HTTP responses.
+
+OpenAPI documentation describes the custom validation
+response structure.
+
+### Request Observability
+
+The ASGI middleware generates a unique request ID for
+each HTTP request.
+
+Logs include:
+
+- Request ID
+- HTTP method
+- Route template
+- Response status
+- Processing duration
+- Unhandled exception indicator
+
+The response includes an X-Request-ID header for tracing.
+
+Unhandled internal errors retain the same request ID
+in the response and exception log.
+
+### Backend Verification Results
+
+Development verification, December 15, 2026.
+
+| Metric | Result |
+|---|---|
+| Registered API paths | 9 |
+| Live HTTP verification | 12/12 passed |
+| Unique request IDs in live verification | 12/12 |
+| Integrated error and middleware checks | 9/9 passed |
+| Updated OpenAPI validation responses | 6 |
+| API automated tests | 36/36 passed |
+| API test execution time | 2.46 seconds |
+
+Verified B0018 business results:
+
+| Metric | Result |
+|---|---|
+| Latest experimental cycle | 132 |
+| Actual SOH | 72.2937% |
+| Estimated SOH | 74.7442% |
+| Signed estimation error | +2.4505 percentage points |
+| Anomaly candidates | 7 |
+| Evaluated differential cycles | 131 |
+
+A real single-turn Agent API request completed in
+1.3884 seconds, with two LLM calls and one business
+tool call.
+
+This is an individual development observation, not a
+production latency benchmark.
+
+### Automated Testing
+
+Day 8 added 36 API tests covering:
+
+- System endpoints
+- Database and machine learning endpoints
+- Request parameter validation
+- Agent response serialization
+- Session creation and invalid session handling
+- Conversation memory and context isolation
+- Request ID generation
+- Exception response handling
+- Swagger and OpenAPI documentation
+
+All 36 API tests passed in the dedicated test suite.
+
+The project now contains 256 automated test cases.
+
+Run the API test suite:
+
+```bash
+./scripts/run_project.sh python -m pytest tests/test_api.py -v
+```
+
+The API tests use real local database and model artifacts,
+but simulated LLM responses to avoid external API costs.
+
+### Limitations
+
+- The backend is intended for local development and demonstration.
+- No user authentication or authorization is implemented.
+- Session history is stored in memory and lost after restart.
+- Session expiration and history size limits are not implemented.
+- Multiple server processes do not share in-memory sessions.
+- Stateful Agent requests are serialized using a global lock.
+- Concurrent mixed-workload performance has not been established.
+- Health checks do not verify every downstream dependency.
+- Full logging redaction and log rotation are not implemented.
+- Some business endpoints return tool dictionaries rather than
+  dedicated response schemas.
+- Local data and trained model artifacts are required.
+- Existing NumPy and Joblib deprecation warnings remain.
+- Diagnostic results are not industrial safety certification.
