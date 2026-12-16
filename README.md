@@ -636,3 +636,131 @@ but simulated LLM responses to avoid external API costs.
 - Local data and trained model artifacts are required.
 - Existing NumPy and Joblib deprecation warnings remain.
 - Diagnostic results are not industrial safety certification.
+
+## Day 9 — Streamlit Frontend
+
+Implemented a Chinese-language interactive industrial battery
+diagnostic platform using Streamlit and Plotly.
+
+### Frontend Features
+
+- Battery health dashboard with SOH gauge and experimental metrics.
+- Cross-battery SOH comparison.
+- Interactive historical SOH and discharge capacity trends.
+- XGBoost post-discharge SOH estimation visualization.
+- Signed and absolute estimation error analysis.
+- Multi-method anomaly detection comparison.
+- Anomaly agreement distribution and review candidate tables.
+- Multi-turn AI diagnostic chat powered by LangGraph.
+- Markdown diagnostic reports with RAG knowledge citations.
+- LLM call counts, tool call counts and execution latency.
+- Backend connectivity checks and runtime dependency information.
+- Chinese error messages and session reset controls.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    U[User] --> F[Streamlit Frontend]
+    F --> C[HTTPX API Client]
+    C --> A[FastAPI Backend]
+    A --> SQL[SQLite Database]
+    A --> ML[XGBoost and Isolation Forest]
+    A --> G[LangGraph Agent]
+    G --> SQL
+    G --> ML
+    G --> R[FAISS Knowledge Retrieval]
+    G --> L[DeepSeek LLM]
+```
+
+### Directory Structure
+
+```text
+frontend/
+    __init__.py
+    app.py
+    api_client.py
+    dashboard.py
+    history.py
+    model_estimation.py
+    anomalies.py
+    chat.py
+    system_status.py
+
+.streamlit/
+    config.toml
+
+tests/
+    test_frontend.py
+    test_frontend_api.py
+```
+
+### Running the Application
+
+Start the FastAPI backend in one terminal:
+
+```bash
+./scripts/run_project.sh python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the Streamlit frontend in another terminal:
+
+```bash
+./scripts/run_project.sh python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Local service addresses:
+
+- Frontend: http://127.0.0.1:8501
+- Backend: http://127.0.0.1:8000
+- API documentation: http://127.0.0.1:8000/docs
+
+The frontend communicates with the backend through HTTP APIs
+instead of directly accessing databases or machine learning models.
+
+### Example: Battery B0018
+
+| Metric | Result |
+|---|---:|
+| Latest experimental cycle | 132 |
+| Actual SOH | 72.2937% |
+| XGBoost estimated SOH | 74.7442% |
+| Signed estimation error | +2.4505 pp |
+| Evaluated anomaly cycles | 131 |
+| Anomaly candidates | 7 |
+| Three-method agreement | 4 |
+
+### Automated Testing
+
+Day 9 added:
+
+- 18 frontend API client tests.
+- 10 Streamlit application tests.
+
+The API tests use mocked HTTP transport to validate requests,
+timeouts, response formats and error handling.
+
+Streamlit AppTest verifies dashboard rendering, navigation,
+battery selection, historical trends, model estimation,
+anomaly detection, session reuse and session resets.
+
+Full regression test result:
+
+```text
+284 passed, 3603 warnings in 4.50s
+```
+
+### Limitations
+
+- The application is designed for local development and demonstration.
+- Historical visualization is limited to the latest 100 records.
+- Anomaly detail responses are limited to 10 records.
+- Conversation sessions are stored in backend memory.
+- Session reset does not delete previous backend sessions.
+- Chat responses are returned as complete responses, not token streams.
+- AI requests require remote DeepSeek API access.
+- Backend health checks do not verify every dependency.
+- Mocked frontend tests do not measure model or LLM correctness.
+- Existing NumPy and Joblib deprecation warnings remain.
+- Historical experimental analysis is not real-time monitoring.
+- Diagnostic results do not constitute industrial safety certification.
