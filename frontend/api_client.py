@@ -1,7 +1,17 @@
+import os
+
 import httpx
 
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = os.getenv(
+    "DIAGNOSTIC_API_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
+
+PUBLIC_API_URL = os.getenv(
+    "DIAGNOSTIC_PUBLIC_API_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
 
 
 class APIError(Exception):

@@ -11,6 +11,7 @@ import streamlit as st
 
 from frontend.api_client import (
     BASE_URL,
+    PUBLIC_API_URL,
     get_health,
     APIError
 )
@@ -87,13 +88,15 @@ def render_system_status():
 
     st.subheader("服务地址")
 
-    st.write(f"FastAPI：{BASE_URL}")
+    st.write(f"后端通信地址：{BASE_URL}")
+
+    st.write(f"后端浏览器地址：{PUBLIC_API_URL}")
 
     st.write("Streamlit：http://127.0.0.1:8501")
 
     st.link_button(
         "打开 API 接口文档",
-        f"{BASE_URL}/docs"
+        f"{PUBLIC_API_URL}/docs"
     )
 
     st.divider()

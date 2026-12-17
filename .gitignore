@@ -37,3 +37,6 @@ knowledge/index/
 
 # Generated evaluation reports
 evaluation/reports/
+
+# Exported embedding model
+artifacts/embedding_model/

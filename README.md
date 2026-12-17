@@ -764,3 +764,180 @@ Full regression test result:
 - Existing NumPy and Joblib deprecation warnings remain.
 - Historical experimental analysis is not real-time monitoring.
 - Diagnostic results do not constitute industrial safety certification.
+
+## Day 10 — Docker Deployment
+
+Containerized the industrial diagnostic platform using
+Docker and Docker Compose.
+
+### Deployment Architecture
+
+```mermaid
+flowchart TD
+    U[Local Browser] --> F[Streamlit Container]
+    F --> B[FastAPI Container]
+    B --> S[SQLite Database]
+    B --> M[Machine Learning Artifacts]
+    B --> E[Local Embedding Model]
+    B --> R[FAISS Knowledge Index]
+    B --> L[Remote DeepSeek API]
+```
+
+### Deployment Features
+
+- Shared Python 3.12 Linux container image.
+- Locked Python dependencies installed using uv.
+- Separate frontend and backend containers.
+- Internal Docker service communication.
+- Backend health checks and startup dependencies.
+- Read-only database and model artifact mounts.
+- Runtime API credential injection.
+- Configurable internal and public API URLs.
+- Localhost-only published service ports.
+- Automated deployment smoke testing.
+
+### Required Local Resources
+
+The following resources must be prepared before deployment:
+
+- data/processed/battery.db
+- artifacts/xgboost_soh_model.joblib
+- artifacts/isolation_forest_model.joblib
+- artifacts/embedding_model/
+- knowledge/index/battery_knowledge.faiss
+- knowledge/index/chunks.json
+- .env containing the required API configuration
+
+Generated data, models, knowledge indexes and credentials
+are not included in the Docker image.
+
+Prepare or transfer the required resources separately.
+Loading serialized machine learning artifacts requires
+trusted artifact sources.
+
+### Embedding Model Portability
+
+Hugging Face model loading initially failed inside the Linux
+container because cached model weights referenced a shared
+blob directory outside the mounted repository cache.
+
+The issue was resolved by exporting the cached embedding
+model as a standalone directory containing regular files
+instead of symbolic links.
+
+Export the existing compatible local model:
+
+```bash
+./scripts/run_project.sh python -m scripts.prepare_embedding_model
+```
+
+The exported directory is excluded from Git and Docker
+build contexts.
+
+The container loads the standalone model using the
+DIAGNOSTIC_EMBEDDING_MODEL_PATH environment variable.
+
+The original logical embedding model identifier remains
+unchanged. Use weights compatible with the existing FAISS
+index and rebuild the index if the embedding model changes.
+
+### Running with Docker Compose
+
+First build the shared application image:
+
+```bash
+docker compose build backend
+```
+
+Start both services:
+
+```bash
+docker compose up -d
+```
+
+Check container status:
+
+```bash
+docker compose ps
+```
+
+Access the services:
+
+- Frontend: http://127.0.0.1:8501
+- Backend: http://127.0.0.1:8000
+- API documentation: http://127.0.0.1:8000/docs
+
+Stop and remove the containers:
+
+```bash
+docker compose down
+```
+
+Host-side data and model artifacts are retained.
+
+### Deployment Validation
+
+Tested on Apple Silicon macOS using:
+
+| Component | Version or Environment |
+|---|---|
+| Docker Engine | 29.10.2 |
+| Docker Compose | v5.8.1 |
+| Container OS | Linux |
+| Container architecture | aarch64 |
+| Container Python | 3.12.16 |
+| PyTorch | 2.15.0 |
+| XGBoost | 3.3.0 |
+| FAISS | 1.16.1 |
+| Embedding inference device | CPU |
+
+Cross-platform validation for battery B0018:
+
+| Metric | macOS | Linux Container |
+|---|---:|---:|
+| Actual SOH | 72.2937% | 72.2937% |
+| Estimated SOH | 74.7442% | 74.7442% |
+| Anomaly candidates | 7 | 7 |
+
+### Automated Deployment Smoke Test
+
+```bash
+./scripts/docker_smoke_test.sh
+```
+
+Verified:
+
+- Published HTTP endpoints.
+- Internal container networking.
+- Database and historical record queries.
+- XGBoost inference.
+- Multi-method anomaly detection.
+- API error handling.
+- Local embedding model and RAG retrieval.
+- Selected image file exclusion checks.
+
+The deployment smoke test does not require remote LLM calls.
+
+### Regression Testing
+
+```bash
+./scripts/run_project.sh python -m pytest tests/ -q --tb=short
+```
+
+The project contains 284 automated pytest test cases.
+
+### Limitations
+
+- Deployment has been tested on Linux ARM64.
+- The initial application image occupies approximately
+  10.5 GB of disk space.
+- CPU inference is used for embedding inside the container.
+- The smoke test is not a complete in-container regression suite.
+- A fresh deployment requires data and model preparation.
+- The base Python image tag and system packages are not
+  fully pinned by digest or version.
+- Conversation sessions remain in memory.
+- Production authentication, TLS and privilege hardening
+  have not been implemented.
+- Diagnostic results do not constitute industrial
+  safety certification.

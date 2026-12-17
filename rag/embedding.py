@@ -1,3 +1,5 @@
+import os
+
 
 from functools import lru_cache
 
@@ -24,8 +26,13 @@ def load_embedding_model():
         else "cpu"
     )
 
+    model_source = (
+        os.getenv("DIAGNOSTIC_EMBEDDING_MODEL_PATH")
+        or MODEL_NAME
+    )
+
     model = SentenceTransformer(
-        MODEL_NAME,
+        model_source,
         device=device,
         local_files_only=True
     )
