@@ -183,10 +183,15 @@ def evaluate_case(
 # ========================================
 
 def run_evaluation(
-    case_id: str | None = None
+    case_id: str | None = None,
+    dataset_path: Path | None = None
 ) -> Path:
 
-    dataset = load_dataset()
+    dataset = (
+        load_dataset()
+        if dataset_path is None
+        else load_dataset(dataset_path)
+    )
 
     validate_project_references(dataset)
 
@@ -333,7 +338,17 @@ if __name__ == "__main__":
         help="Run a single evaluation case"
     )
 
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=None,
+        help="Path to an evaluation dataset"
+    )
+
     args = parser.parse_args()
 
-    run_evaluation(case_id=args.case)
+    run_evaluation(
+        case_id=args.case,
+        dataset_path=args.dataset
+    )
 

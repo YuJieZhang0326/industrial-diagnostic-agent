@@ -941,3 +941,89 @@ The project contains 284 automated pytest test cases.
   have not been implemented.
 - Diagnostic results do not constitute industrial
   safety certification.
+
+## Day 11 — CI, Docker Optimization and Expanded Evaluation
+
+### Continuous Integration
+
+- GitHub Actions with Ubuntu, Python 3.12 and uv.
+- Locked dependency installation.
+- 122 independent test cases configured for CI.
+- No local model artifacts or LLM API keys required.
+- Push, pull request and manual workflow triggers.
+
+### Docker Image Optimization
+
+Platform-specific PyTorch dependency configuration preserves
+macOS MPS support and uses CPU-only PyTorch on Linux.
+
+| Metric | Before | After |
+|---|---:|---:|
+| Image disk usage | 10.5 GB | 3.32 GB |
+| Content size | 3.61 GB | 906 MB |
+
+Image disk usage decreased by approximately 68.4%.
+All Docker smoke tests passed.
+
+### Golden Dataset V2
+
+- Preserved the original six-case development dataset.
+- Expanded evaluation to 30 cases across six categories.
+- Covered all eight registered Agent tools.
+- Seven retrieval-annotated cases.
+- Added dataset version selection and validation.
+- Added 11 dataset-version regression tests.
+
+### Evaluation Results
+
+Source run: raw_run_20261218T074035_174690Z.json
+
+| Metric | Result |
+|---|---:|
+| Completed cases | 30/30 |
+| Tool task pass rate | 100% |
+| Tool precision | 90.77% |
+| Tool recall | 100% |
+| Argument checks | 28/28 |
+| Hit Rate@3 | 100% |
+| Recall@3 | 96.43% |
+| MRR@3 | 0.9286 |
+| Numerical checks | 34/34 |
+| Traceable citations | 47/47 |
+| Mean latency | 2.8535 s |
+| P95 latency | 5.4278 s |
+| LLM calls | 56 |
+| Tool calls | 48 |
+
+### Failure Mode Analysis
+
+Six cases contained additional tool selections, while all
+required tools were called successfully.
+
+EVAL_019 decomposed its question into two retrieval calls.
+Per-call recall averaged 75%, while their combined results
+covered all annotated relevant chunks.
+
+Original evaluation results were preserved.
+
+### Assisted Manual Review
+
+Five sampled cases met their core expected requirements:
+EVAL_010, EVAL_011, EVAL_019, EVAL_027 and EVAL_030.
+
+This limited review does not establish comprehensive semantic
+faithfulness.
+
+### Testing
+
+Total automated test cases: 295.
+
+### Limitations
+
+- V2 is not an independent final test set.
+- Numerical checks cover annotated fields only.
+- Citation traceability does not establish semantic faithfulness.
+- Additional tool selections may increase execution cost.
+- Per-call retrieval scoring may penalize decomposed queries.
+- Latency measurements are based on a single run.
+- Results do not constitute industrial safety certification.

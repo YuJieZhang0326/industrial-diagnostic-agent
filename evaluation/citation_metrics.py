@@ -5,7 +5,7 @@ import re
 
 from pathlib import Path
 
-from evaluation.dataset_loader import load_dataset
+from evaluation.dataset_loader import load_dataset_for_report
 from evaluation.metrics import is_successful_call
 
 
@@ -207,13 +207,17 @@ def summarize_citations(results: list) -> dict:
 # ========================================
 
 def evaluate_citation_report(
-    report_path: Path
+    report_path: Path,
+    dataset_path: Path | None = None
 ) -> dict:
-
-    dataset = load_dataset()
 
     report = json.loads(
         report_path.read_text(encoding="utf-8")
+    )
+
+    dataset = load_dataset_for_report(
+        report,
+        dataset_path
     )
 
     if (

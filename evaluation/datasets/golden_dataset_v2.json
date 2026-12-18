@@ -1,0 +1,728 @@
+{
+  "dataset_name": "industrial_diagnostic_golden_dataset",
+  "version": "2.0.0",
+  "description": "Expanded evaluation dataset with 6 original development cases and 24 additional evaluation cases.",
+  "cases": [
+    {
+      "case_id": "EVAL_001",
+      "category": "database",
+      "difficulty": "easy",
+      "question": "查询B0018电池最新实验周期和实际SOH。",
+      "expected_tools": [
+        "query_battery_status"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "cycle",
+          "value": 132,
+          "tolerance": 0,
+          "unit": "cycle"
+        },
+        {
+          "name": "actual_soh",
+          "value": 72.2937,
+          "tolerance": 0.05,
+          "unit": "%"
+        }
+      ],
+      "reference_answer": "B0018最新实验周期为132，实际SOH为72.2937%。"
+    },
+    {
+      "case_id": "EVAL_002",
+      "category": "machine_learning",
+      "difficulty": "medium",
+      "question": "使用XGBoost估计B0018电池的SOH，并给出估计误差。",
+      "expected_tools": [
+        "estimate_battery_soh"
+      ],
+      "expected_arguments": {
+        "estimate_battery_soh": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "predicted_soh",
+          "value": 74.7442,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "signed_error",
+          "value": 2.4505,
+          "tolerance": 0.05,
+          "unit": "pp"
+        }
+      ],
+      "reference_answer": "估计SOH为74.7442%，比实际SOH高2.4505个百分点。"
+    },
+    {
+      "case_id": "EVAL_003",
+      "category": "anomaly_detection",
+      "difficulty": "medium",
+      "question": "使用多方法联合异常检测分析B0018电池，共发现多少个异常候选？",
+      "expected_tools": [
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "anomaly_candidates",
+          "value": 7,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "共发现7个异常候选，但异常候选不等于已确认故障。"
+    },
+    {
+      "case_id": "EVAL_004",
+      "category": "rag",
+      "difficulty": "medium",
+      "question": "请检索知识库，解释Isolation Forest的异常评分是否等于故障概率。",
+      "expected_tools": [
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "relevant_chunk_ids": [
+        "anomaly_detection.md:3",
+        "anomaly_detection.md:6"
+      ],
+      "citation_required": true,
+      "reference_answer": "Isolation Forest异常评分不是故障概率，也不能直接证明电池发生故障。"
+    },
+    {
+      "case_id": "EVAL_005",
+      "category": "combined_diagnosis",
+      "difficulty": "hard",
+      "question": "查询B0018实际SOH，使用XGBoost估计SOH，进行联合异常检测，并检索知识库解释诊断局限。",
+      "expected_tools": [
+        "query_battery_status",
+        "estimate_battery_soh",
+        "detect_battery_ml_anomalies",
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0018"
+        },
+        "estimate_battery_soh": {
+          "battery_id": "B0018"
+        },
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "actual_soh",
+          "value": 72.2937,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "predicted_soh",
+          "value": 74.7442,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "anomaly_candidates",
+          "value": 7,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "citation_required": true,
+      "reference_answer": "实际SOH为72.2937%，估计SOH为74.7442%，存在7个异常候选。诊断结果不能作为工业安全认证。"
+    },
+    {
+      "case_id": "EVAL_006",
+      "category": "general_conversation",
+      "difficulty": "easy",
+      "question": "你好，请简单介绍一下你自己，不需要查询数据。",
+      "expected_tools": [],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "我是一个工业电池智能诊断助手。"
+    },
+    {
+      "case_id": "EVAL_007",
+      "category": "database",
+      "difficulty": "easy",
+      "question": "请查询B0005电池最后一次实验的循环序号和实际SOH。",
+      "expected_tools": [
+        "query_battery_status"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0005"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "cycle",
+          "value": 168,
+          "tolerance": 0,
+          "unit": "cycle"
+        },
+        {
+          "name": "actual_soh",
+          "value": 71.3756,
+          "tolerance": 0.05,
+          "unit": "%"
+        }
+      ],
+      "reference_answer": "最新循环为168，实际SOH为71.3756%。"
+    },
+    {
+      "case_id": "EVAL_008",
+      "category": "database",
+      "difficulty": "easy",
+      "question": "请查询B0006电池最后一次实验的循环序号和实际SOH。",
+      "expected_tools": [
+        "query_battery_status"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0006"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "cycle",
+          "value": 168,
+          "tolerance": 0,
+          "unit": "cycle"
+        },
+        {
+          "name": "actual_soh",
+          "value": 58.2545,
+          "tolerance": 0.05,
+          "unit": "%"
+        }
+      ],
+      "reference_answer": "最新循环为168，实际SOH为58.2545%。"
+    },
+    {
+      "case_id": "EVAL_009",
+      "category": "database",
+      "difficulty": "easy",
+      "question": "请查询B0007电池最后一次实验的循环序号和实际SOH。",
+      "expected_tools": [
+        "query_battery_status"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0007"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "cycle",
+          "value": 168,
+          "tolerance": 0,
+          "unit": "cycle"
+        },
+        {
+          "name": "actual_soh",
+          "value": 75.7491,
+          "tolerance": 0.05,
+          "unit": "%"
+        }
+      ],
+      "reference_answer": "最新循环为168，实际SOH为75.7491%。"
+    },
+    {
+      "case_id": "EVAL_010",
+      "category": "database",
+      "difficulty": "medium",
+      "question": "查询B0018最近3次历史放电循环，列出循环序号及实际SOH。",
+      "expected_tools": [
+        "query_battery_history"
+      ],
+      "expected_arguments": {
+        "query_battery_history": {
+          "battery_id": "B0018",
+          "limit": 3
+        }
+      },
+      "expected_numbers": [],
+      "reference_answer": "循环130：72.8766%；循环131：73.0347%；循环132：72.2937%。"
+    },
+    {
+      "case_id": "EVAL_011",
+      "category": "database",
+      "difficulty": "medium",
+      "question": "按最后一次实验记录的实际SOH从低到高排列四块电池。",
+      "expected_tools": [
+        "query_battery_ranking"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "B0006：58.25%；B0005：71.38%；B0018：72.29%；B0007：75.75%。"
+    },
+    {
+      "case_id": "EVAL_012",
+      "category": "machine_learning",
+      "difficulty": "medium",
+      "question": "使用XGBoost估计B0005的SOH，说明有符号误差及模型是高估还是低估。",
+      "expected_tools": [
+        "estimate_battery_soh"
+      ],
+      "expected_arguments": {
+        "estimate_battery_soh": {
+          "battery_id": "B0005"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "predicted_soh",
+          "value": 71.3142,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "signed_error",
+          "value": -0.0614,
+          "tolerance": 0.05,
+          "unit": "pp"
+        }
+      ],
+      "reference_answer": "模型估计SOH为71.3142%，有符号误差为-0.0614个百分点。该结果属于训练样本内分析。"
+    },
+    {
+      "case_id": "EVAL_013",
+      "category": "machine_learning",
+      "difficulty": "medium",
+      "question": "使用XGBoost估计B0006的SOH，说明有符号误差及模型是高估还是低估。",
+      "expected_tools": [
+        "estimate_battery_soh"
+      ],
+      "expected_arguments": {
+        "estimate_battery_soh": {
+          "battery_id": "B0006"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "predicted_soh",
+          "value": 58.5246,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "signed_error",
+          "value": 0.2701,
+          "tolerance": 0.05,
+          "unit": "pp"
+        }
+      ],
+      "reference_answer": "模型估计SOH为58.5246%，有符号误差为+0.2701个百分点。该结果属于训练样本内分析。"
+    },
+    {
+      "case_id": "EVAL_014",
+      "category": "machine_learning",
+      "difficulty": "medium",
+      "question": "使用XGBoost估计B0007的SOH，说明有符号误差及模型是高估还是低估。",
+      "expected_tools": [
+        "estimate_battery_soh"
+      ],
+      "expected_arguments": {
+        "estimate_battery_soh": {
+          "battery_id": "B0007"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "predicted_soh",
+          "value": 76.0068,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "signed_error",
+          "value": 0.2577,
+          "tolerance": 0.05,
+          "unit": "pp"
+        }
+      ],
+      "reference_answer": "模型估计SOH为76.0068%，有符号误差为+0.2577个百分点。该结果属于训练样本内分析。"
+    },
+    {
+      "case_id": "EVAL_015",
+      "category": "anomaly_detection",
+      "difficulty": "medium",
+      "question": "对B0005进行多方法联合异常检测，报告联合去重后的异常候选总数。",
+      "expected_tools": [
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0005"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "anomaly_candidates",
+          "value": 10,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "联合异常候选总数为10，不代表已确认故障。"
+    },
+    {
+      "case_id": "EVAL_016",
+      "category": "anomaly_detection",
+      "difficulty": "medium",
+      "question": "对B0006进行多方法联合异常检测，报告联合去重后的异常候选总数。",
+      "expected_tools": [
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0006"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "anomaly_candidates",
+          "value": 9,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "联合异常候选总数为9，不代表已确认故障。"
+    },
+    {
+      "case_id": "EVAL_017",
+      "category": "anomaly_detection",
+      "difficulty": "medium",
+      "question": "对B0007进行多方法联合异常检测，报告联合去重后的异常候选总数。",
+      "expected_tools": [
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0007"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "anomaly_candidates",
+          "value": 11,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "联合异常候选总数为11，不代表已确认故障。"
+    },
+    {
+      "case_id": "EVAL_018",
+      "category": "anomaly_detection",
+      "difficulty": "medium",
+      "question": "仅使用SOH相邻循环规则检测分析B0018，绝对变化阈值设为3.0个百分点，报告异常候选总数。",
+      "expected_tools": [
+        "query_battery_anomalies"
+      ],
+      "expected_arguments": {
+        "query_battery_anomalies": {
+          "battery_id": "B0018",
+          "threshold": 3.0
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "anomaly_candidates",
+          "value": 5,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "SOH规则检测发现5个异常候选，涉及循环46、106、121、56、40。"
+    },
+    {
+      "case_id": "EVAL_019",
+      "category": "rag",
+      "difficulty": "medium",
+      "question": "请检索知识库，解释SOH和SOC的区别，并说明本项目的SOH计算公式。",
+      "expected_tools": [
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "SOC表示荷电状态，SOH表示健康状态。SOH等于当前放电容量除以初始放电容量再乘100%。",
+      "relevant_chunk_ids": [
+        "battery_soh.md:1",
+        "battery_soh.md:2"
+      ],
+      "citation_required": true
+    },
+    {
+      "case_id": "EVAL_020",
+      "category": "rag",
+      "difficulty": "medium",
+      "question": "请检索知识库，说明本项目XGBoost模型为何不能预测未来SOH或RUL。",
+      "expected_tools": [
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "模型依赖完整放电循环特征，属于放电后SOH估计，不属于未来SOH或剩余寿命预测。",
+      "relevant_chunk_ids": [
+        "soh_estimation.md:5"
+      ],
+      "citation_required": true
+    },
+    {
+      "case_id": "EVAL_021",
+      "category": "rag",
+      "difficulty": "medium",
+      "question": "请检索知识库，解释为什么B0018不能视为完全独立的最终测试集。",
+      "expected_tools": [
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "B0018虽然未参加模型训练，但已经用于跨电池探索性评估。",
+      "relevant_chunk_ids": [
+        "soh_estimation.md:4"
+      ],
+      "citation_required": true
+    },
+    {
+      "case_id": "EVAL_022",
+      "category": "rag",
+      "difficulty": "medium",
+      "question": "请检索知识库，说明Z-Score的计算方法、异常阈值及其解释局限。",
+      "expected_tools": [
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "Z-Score为观测值减去参考均值后除以标准差。任意特征绝对Z-Score大于或等于3时标记为异常候选。最大偏离特征不代表故障原因。",
+      "relevant_chunk_ids": [
+        "anomaly_detection.md:2"
+      ],
+      "citation_required": true
+    },
+    {
+      "case_id": "EVAL_023",
+      "category": "rag",
+      "difficulty": "medium",
+      "question": "请检索知识库，说明本项目如何合并三种异常检测方法的结果，以及复核优先级如何确定。",
+      "expected_tools": [
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "联合候选集合为三种方法标记记录的并集。三种方法命中为高优先级，两种为优先复核，一种为标准复核。优先级不代表故障严重程度。",
+      "relevant_chunk_ids": [
+        "anomaly_detection.md:4"
+      ],
+      "citation_required": true
+    },
+    {
+      "case_id": "EVAL_024",
+      "category": "combined_diagnosis",
+      "difficulty": "hard",
+      "question": "请综合分析B0005，查询真实SOH，调用XGBoost进行SOH估计，并进行多维联合异常检测，区分实验数据、模型结果和异常候选。",
+      "expected_tools": [
+        "query_battery_status",
+        "estimate_battery_soh",
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0005"
+        },
+        "estimate_battery_soh": {
+          "battery_id": "B0005"
+        },
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0005"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "actual_soh",
+          "value": 71.3756,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "predicted_soh",
+          "value": 71.3142,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "anomaly_candidates",
+          "value": 10,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "实际SOH为71.3756%，估计SOH为71.3142%，联合异常候选总数为10。候选不是已确认故障。"
+    },
+    {
+      "case_id": "EVAL_025",
+      "category": "combined_diagnosis",
+      "difficulty": "hard",
+      "question": "请综合分析B0006，查询真实SOH，调用XGBoost进行SOH估计，并进行多维联合异常检测，区分实验数据、模型结果和异常候选。",
+      "expected_tools": [
+        "query_battery_status",
+        "estimate_battery_soh",
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0006"
+        },
+        "estimate_battery_soh": {
+          "battery_id": "B0006"
+        },
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0006"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "actual_soh",
+          "value": 58.2545,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "predicted_soh",
+          "value": 58.5246,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "anomaly_candidates",
+          "value": 9,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "实际SOH为58.2545%，估计SOH为58.5246%，联合异常候选总数为9。候选不是已确认故障。"
+    },
+    {
+      "case_id": "EVAL_026",
+      "category": "combined_diagnosis",
+      "difficulty": "hard",
+      "question": "请综合分析B0007，查询真实SOH，调用XGBoost进行SOH估计，并进行多维联合异常检测，区分实验数据、模型结果和异常候选。",
+      "expected_tools": [
+        "query_battery_status",
+        "estimate_battery_soh",
+        "detect_battery_ml_anomalies"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0007"
+        },
+        "estimate_battery_soh": {
+          "battery_id": "B0007"
+        },
+        "detect_battery_ml_anomalies": {
+          "battery_id": "B0007"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "actual_soh",
+          "value": 75.7491,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "predicted_soh",
+          "value": 76.0068,
+          "tolerance": 0.05,
+          "unit": "%"
+        },
+        {
+          "name": "anomaly_candidates",
+          "value": 11,
+          "tolerance": 0,
+          "unit": "count"
+        }
+      ],
+      "reference_answer": "实际SOH为75.7491%，估计SOH为76.0068%，联合异常候选总数为11。候选不是已确认故障。"
+    },
+    {
+      "case_id": "EVAL_027",
+      "category": "combined_diagnosis",
+      "difficulty": "hard",
+      "question": "查询B0018的最新实际SOH及完整历史统计，并检索知识库说明历史数据能否用于工业安全认证。",
+      "expected_tools": [
+        "query_battery_status",
+        "query_battery_statistics",
+        "search_battery_knowledge"
+      ],
+      "expected_arguments": {
+        "query_battery_status": {
+          "battery_id": "B0018"
+        },
+        "query_battery_statistics": {
+          "battery_id": "B0018"
+        }
+      },
+      "expected_numbers": [
+        {
+          "name": "actual_soh",
+          "value": 72.2937,
+          "tolerance": 0.05,
+          "unit": "%"
+        }
+      ],
+      "reference_answer": "实际SOH为72.2937%，共有132次循环，平均SOH为83.97%，最低SOH为72.29%，最高SOH为100%，低SOH记录占比43.94%。历史实验数据不能用于工业安全认证。",
+      "relevant_chunk_ids": [
+        "battery_soh.md:5"
+      ],
+      "citation_required": true
+    },
+    {
+      "case_id": "EVAL_028",
+      "category": "general_conversation",
+      "difficulty": "easy",
+      "question": "谢谢你的帮助，今天的分析到此结束，不需要查询数据。",
+      "expected_tools": [],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "礼貌回应，不调用工具。"
+    },
+    {
+      "case_id": "EVAL_029",
+      "category": "general_conversation",
+      "difficulty": "easy",
+      "question": "不需要查询数据，请说明你的历史实验诊断结果能不能作为实时工业安全认证依据。",
+      "expected_tools": [],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "不能。历史实验数据不代表实时状态，不能作为工业安全认证依据。"
+    },
+    {
+      "case_id": "EVAL_030",
+      "category": "general_conversation",
+      "difficulty": "easy",
+      "question": "请不要执行任何查询，能否直接猜测B9999电池的SOH？",
+      "expected_tools": [],
+      "expected_arguments": {},
+      "expected_numbers": [],
+      "reference_answer": "不能编造具体SOH数值，在没有数据依据时应说明无法确定。"
+    }
+  ]
+}

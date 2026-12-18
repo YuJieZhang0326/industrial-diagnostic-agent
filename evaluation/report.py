@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from datetime import datetime, timezone
 
-from evaluation.dataset_loader import load_dataset
+from evaluation.dataset_loader import load_dataset_for_report
 
 from evaluation.metrics import evaluate_report
 
@@ -34,14 +34,18 @@ from evaluation.performance_metrics import (
 def generate_evaluation(
     report_path: Path,
     k: int = 3,
-    include_review: bool = False
+    include_review: bool = False,
+    dataset_path: Path | None = None
 ) -> dict:
 
     raw_bytes = report_path.read_bytes()
 
     raw = json.loads(raw_bytes)
 
-    dataset = load_dataset()
+    dataset = load_dataset_for_report(
+        raw,
+        dataset_path
+    )
 
     expected_ids = {
         case.case_id
@@ -69,16 +73,21 @@ def generate_evaluation(
             timezone.utc
         ).isoformat(),
         "tool_metrics": evaluate_report(
-            report_path
+            report_path,
+            dataset_path=dataset_path
         ),
         "retrieval_metrics": evaluate_retrieval_report(
-            report_path, k
+            report_path,
+            k,
+            dataset_path=dataset_path
         ),
         "numerical_metrics": evaluate_numerical_report(
-            report_path
+            report_path,
+            dataset_path=dataset_path
         ),
         "citation_metrics": evaluate_citation_report(
-            report_path
+            report_path,
+            dataset_path=dataset_path
         ),
         "performance_metrics": evaluate_performance_report(
             report_path
@@ -363,8 +372,8 @@ def build_markdown(evaluation: dict) -> str:
         "",
         "## 7. Limitations",
         "",
-        "- Small development evaluation dataset.",
-        "- Only one case has retrieval relevance annotations.",
+        "- The evaluation datasets remain small and are not independent final test sets.",
+        "- Retrieval metrics apply only to cases with relevance annotations.",
         "- Citation traceability does not prove semantic faithfulness.",
         "- Numerical scoring uses rule-based extraction.",
         "- Single-run results do not prove long-term stability.",
@@ -447,12 +456,20 @@ if __name__ == "__main__":
         action="store_true"
     )
 
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=None,
+        help="Optional dataset path; auto-select by version"
+    )
+
     args = parser.parse_args()
 
     evaluation = generate_evaluation(
         args.report,
         args.k,
-        args.include_reviewed_notes
+        args.include_reviewed_notes,
+        dataset_path=args.dataset
     )
 
     json_path, markdown_path = save_reports(

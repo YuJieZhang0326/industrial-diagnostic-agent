@@ -208,6 +208,39 @@ def load_dataset(
 # Project Reference Validation
 # ========================================
 
+def load_dataset_for_report(
+    report: dict,
+    path: Path | None = None
+) -> GoldenDataset:
+
+    version = report.get("dataset_version")
+
+    if path is None:
+        known_datasets = {
+            "1.0.0": DATASET_PATH,
+            "2.0.0": DATASET_PATH.with_name(
+                "golden_dataset_v2.json"
+            )
+        }
+
+        if version not in known_datasets:
+            raise ValueError(
+                f"Unknown dataset version: {version}"
+            )
+
+        path = known_datasets[version]
+
+    dataset = load_dataset(path)
+
+    if (
+        report.get("dataset_name") != dataset.dataset_name
+        or version != dataset.version
+    ):
+        raise ValueError("Report and dataset version mismatch")
+
+    return dataset
+
+
 def validate_project_references(
     dataset: GoldenDataset
 ) -> None:

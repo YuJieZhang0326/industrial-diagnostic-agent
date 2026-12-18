@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from evaluation.dataset_loader import load_dataset
+from evaluation.dataset_loader import load_dataset_for_report
 from evaluation.metrics import is_successful_call
 
 
@@ -148,16 +148,20 @@ def evaluate_retrieval(case, record, k=3):
 
 def evaluate_retrieval_report(
     report_path: Path,
-    k: int = 3
+    k: int = 3,
+    dataset_path: Path | None = None
 ) -> dict:
 
     if type(k) is not int or k < 1:
         raise ValueError("k must be a positive integer")
 
-    dataset = load_dataset()
-
     report = json.loads(
         report_path.read_text(encoding="utf-8")
+    )
+
+    dataset = load_dataset_for_report(
+        report,
+        dataset_path
     )
 
     if (

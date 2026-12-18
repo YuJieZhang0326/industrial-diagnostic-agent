@@ -7,7 +7,7 @@ from statistics import mean
 
 from evaluation.dataset_loader import (
     EvaluationCase,
-    load_dataset
+    load_dataset_for_report
 )
 
 
@@ -213,12 +213,18 @@ def summarize_tool_metrics(results: list) -> dict:
 # Evaluate an existing raw report
 # ========================================
 
-def evaluate_report(report_path: Path) -> dict:
-
-    dataset = load_dataset()
+def evaluate_report(
+    report_path: Path,
+    dataset_path: Path | None = None
+) -> dict:
 
     report = json.loads(
         report_path.read_text(encoding="utf-8")
+    )
+
+    dataset = load_dataset_for_report(
+        report,
+        dataset_path
     )
 
     if (
