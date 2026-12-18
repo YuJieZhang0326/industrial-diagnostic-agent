@@ -1,0 +1,56 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Independent Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      OMP_NUM_THREADS: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      UV_NO_CACHE: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.13.17"
+          enable-cache: false
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install locked dependencies
+        run: uv sync --locked --dev
+
+      - name: Check environment
+        run: |
+          uv --version
+          uv run --no-sync python --version
+          df -h
+
+      - name: Run independent tests
+        run: |
+          uv run --no-sync python -m pytest \
+            tests/test_frontend_api.py \
+            tests/test_frontend.py \
+            tests/test_rag.py \
+            tests/test_evaluation.py \
+            -q --tb=short
