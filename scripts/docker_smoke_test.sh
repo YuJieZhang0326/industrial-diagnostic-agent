@@ -103,7 +103,7 @@ print("RAG retrieval: PASSED")
 PY
 
 # Check image without host mounts or runtime secrets
-docker run --rm -i industrial-diagnostic-agent:day10 python - <<'PY'
+docker run --rm -i industrial-diagnostic-agent:day11 python - <<'PY'
 from pathlib import Path
 
 excluded_paths = [

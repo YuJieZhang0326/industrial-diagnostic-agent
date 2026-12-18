@@ -4,7 +4,7 @@ services:
 
   backend:
 
-    image: industrial-diagnostic-agent:day10
+    image: industrial-diagnostic-agent:day11
 
     build:
       context: .
@@ -69,7 +69,7 @@ services:
 
   frontend:
 
-    image: industrial-diagnostic-agent:day10
+    image: industrial-diagnostic-agent:day11
 
     pull_policy: never
 
