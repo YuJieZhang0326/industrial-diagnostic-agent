@@ -1,6 +1,6 @@
 # 空气压缩机接入方案
 
-状态：步骤 1 至 3 已完成（数据核实、加载、检测评估），下一步是工具与提示词。
+状态：步骤 1 至 4 已完成，下一步是评测。
 
 ## 1. 目标与边界
 
@@ -87,22 +87,22 @@ CREATE TABLE IF NOT EXISTS compressor_minutes (
 
 ## 5. 工具接口
 
-现有电池工具保留，新增 4 个压缩机工具，并把知识检索改为通用工具，共 12 个。
+现有 8 个电池工具保留，新增 5 个，共 13 个。
 
 | 工具 | 参数 | 返回 |
 |---|---|---|
 | `list_equipment` | 无 | 设备编号、类型、数据起止时间 |
 | `query_compressor_window` | `equipment_id, start, end` | 各信号统计、带载比例、数据完整率 |
-| `detect_compressor_anomalies` | `equipment_id, start, end, method` | 报警数、起止时间、最异常信号 |
+| `detect_compressor_anomalies` | `equipment_id, start, end` | 报警数、起止时间、最异常信号 |
 | `compare_compressor_windows` | `equipment_id, start_a, end_a, start_b, end_b` | 两个时段的指标差异 |
-| `search_equipment_knowledge` | `query, equipment_type, top_k` | 带编号的知识片段 |
+| `search_compressor_knowledge` | `query, top_k` | 带编号的知识片段 |
 
 规则：
 
 - `start`、`end` 使用 ISO 时间，单次最多 7 天。
 - 参数错误返回可修正的提示；内部错误只返回「工具暂不可用」。
 - 时段内没有数据时返回 `no_data`，不返回空的正常结果。
-- `search_equipment_knowledge` 取代 `search_battery_knowledge`，V2 数据集同步改名并升为 2.1.0。
+- 压缩机知识使用独立索引，不改动电池知识检索，因此 V2 评测结果仍可比较。
 
 ## 6. 检测方法
 
@@ -136,17 +136,24 @@ CREATE TABLE IF NOT EXISTS compressor_minutes (
 解读时注意：
 
 - 「无报告报警」不等于误报。例如 2020-03-29 压缩机全天带载，表现与 F1 相似，但没有故障报告。真实原因无法从数据中确定。
+- 约 0.8% 的带载分钟里电机其实已停转，说明 `DV_eletric` 偶尔不能代表真实带载。17 次报警期间，电机平均电流都在 5 A 以上，没有受影响，因此保留原规则。
 - 只有 3 次测试故障，且都是同一台设备的空气泄漏，不能推广。
 - 选中的 0.95 是候选阈值中的最大值，轻微泄漏可能达不到，因此可能漏报。
 
 ## 7. Agent 评测
 
-题目草稿：`evaluation/datasets/compressor_cases_draft.json`，共 20 题，其中开发 14 题、保留 6 题。
+题目：`evaluation/datasets/compressor_cases_v1.json`，共 20 题，其中开发 14 题、保留 6 题。
 
 - 每题运行 3 次，报告通过次数，以及三次全部通过的题数。
-- 对比两个系统：固定阈值报警，以及完整 Agent。
+- 对比两个版本：完整 Agent，以及去掉压缩机提示词规则的 Agent，用来检验这些规则是否有用。
 - 题目不出现工具名，也不暗示时段内有故障。
 - 保留题只在方案冻结后运行。
+
+### 评分方式
+
+自动检查三项：该用的工具是否成功调用、查询时段是否覆盖题目时段、回答是否包含必要内容且没有违规断言。文字检查可能误判，所以每条回答都会写入复核表，由人工给出最终结论。
+
+运行：`python -m evaluation.compressor_eval --split dev`
 
 ### 防止答案泄漏
 
@@ -159,7 +166,7 @@ CREATE TABLE IF NOT EXISTS compressor_minutes (
 | 1 | 运行体检脚本 | 确认列名、采样间隔、缺口、故障时段行数 |
 | 2 | 加载与聚合 | 数据表测试通过，重复运行结果一致 |
 | 3 | 检测与评估 | 得到两种方法的逐次结果 |
-| 4 | 工具与提示词 | 12 个工具可用，电池原测试仍通过 |
+| 4 | 工具与提示词 | 13 个工具可用，电池原测试仍通过 |
 | 5 | 评测 | 20 题各跑 3 次，写出失败分析 |
 | 6 | 前端与 README | 可按设备切换，新指标替换旧指标 |
 

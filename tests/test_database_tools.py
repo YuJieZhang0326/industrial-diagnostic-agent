@@ -202,7 +202,7 @@ def test_registry_consistency():
         for tool in TOOLS
     ]
 
-    assert len(schema_names) == 8
+    assert len(schema_names) == 13
 
     assert len(set(schema_names)) == len(schema_names)
 

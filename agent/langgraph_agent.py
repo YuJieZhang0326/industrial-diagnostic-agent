@@ -81,13 +81,22 @@ def should_continue(state: MessagesState):
 # 2. Build LangGraph agent
 # =====================================
 
-def build_agent(model=None, checkpointer=None):
+def build_agent(
+    model=None,
+    checkpointer=None,
+    tools=None,
+    system_prompt=SYSTEM_PROMPT
+):
+    """Tools and prompt can be replaced for evaluation."""
+
+    if tools is None:
+        tools = LANGCHAIN_TOOLS
 
     if model is None:
         model = create_chat_model()
 
     model_with_tools = model.bind_tools(
-        LANGCHAIN_TOOLS
+        tools
     )
 
     def call_model(state: MessagesState):
@@ -95,7 +104,7 @@ def build_agent(model=None, checkpointer=None):
         print("\n[Node] call_model")
 
         messages = [
-            SystemMessage(content=SYSTEM_PROMPT),
+            SystemMessage(content=system_prompt),
             *state["messages"]
         ]
 
@@ -129,7 +138,7 @@ def build_agent(model=None, checkpointer=None):
     builder.add_node(
         "tools",
         ToolNode(
-            LANGCHAIN_TOOLS,
+            tools,
             handle_tool_errors=handle_tool_error
         )
     )

@@ -382,7 +382,7 @@ def test_combined_diagnostic_workflow(
 
     assert len(model.inputs) == 2
 
-    assert len(model.bound_tools) == 8
+    assert len(model.bound_tools) == 13
 
     assert not result["messages"][-1].tool_calls
 

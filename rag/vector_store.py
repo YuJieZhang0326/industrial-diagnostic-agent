@@ -8,7 +8,10 @@ import numpy as np
 
 from langchain_core.documents import Document
 
-from rag.document_loader import load_documents
+from rag.document_loader import (
+    DOCUMENT_DIR,
+    load_documents
+)
 from rag.text_splitter import split_documents
 from rag.embedding import (
     embed_documents,
@@ -21,11 +24,19 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 INDEX_DIR = PROJECT_ROOT / "knowledge" / "index"
 
+# Separate store: battery retrieval results stay unchanged.
+COMPRESSOR_DOCUMENT_DIR = (
+    PROJECT_ROOT / "knowledge" / "compressor"
+)
+
+COMPRESSOR_INDEX_DIR = INDEX_DIR / "compressor"
+
 
 # 1. Build and save vector store
 
 def build_vector_store(
-    directory: Path = INDEX_DIR
+    directory: Path = INDEX_DIR,
+    document_dir: Path = DOCUMENT_DIR
 ):
 
     directory = Path(directory)
@@ -35,7 +46,7 @@ def build_vector_store(
         exist_ok=True
     )
 
-    documents = load_documents()
+    documents = load_documents(document_dir)
 
     chunks = split_documents(documents)
 
@@ -228,6 +239,15 @@ if __name__ == "__main__":
 
     print("Vector consistency: True")
     print("Chunk ID consistency: True")
+
+    _, compressor_chunks = build_vector_store(
+        COMPRESSOR_INDEX_DIR,
+        COMPRESSOR_DOCUMENT_DIR
+    )
+
+    load_vector_store(COMPRESSOR_INDEX_DIR)
+
+    print("Compressor chunks:", len(compressor_chunks))
 
     print("\n===== VECTOR STORE SUCCESS =====")
 

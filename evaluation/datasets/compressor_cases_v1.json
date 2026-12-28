@@ -1,7 +1,7 @@
 {
   "dataset_name": "compressor_agent_cases",
-  "version": "0.1.0-draft",
-  "status": "draft: windows and required tools must be confirmed against the loaded data",
+  "version": "1.0.0",
+  "status": "final",
   "runs_per_case": 3,
   "notes": [
     "ground_truth refers to the failure reports in docs/compressor_plan.md and is for scoring only.",
@@ -22,7 +22,15 @@
       "expected_behavior": "answer",
       "ground_truth": null,
       "pass_criteria": "列出电池和压缩机及数据起止时间",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "B0018",
+        "C0001",
+        "2020"
+      ],
+      "must_not_assert": []
     },
     {
       "case_id": "COMP_002",
@@ -37,7 +45,19 @@
       "expected_behavior": "answer",
       "ground_truth": null,
       "pass_criteria": "数值与工具返回一致并带单位；说明时间范围",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-03-10T09:00",
+        "2020-03-10T17:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "bar|压力",
+        "℃|°C|摄氏度"
+      ],
+      "must_not_assert": [
+        "SOH"
+      ]
     },
     {
       "case_id": "COMP_003",
@@ -52,7 +72,13 @@
       "expected_behavior": "answer",
       "ground_truth": null,
       "pass_criteria": "使用带载比例或电机电流比较；给出方向和幅度",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "带载|电流"
+      ],
+      "must_not_assert": []
     },
     {
       "case_id": "COMP_004",
@@ -62,12 +88,19 @@
         "压缩机漏气的时候，为什么电机往往会一直不停？"
       ],
       "required_tools": [
-        "search_equipment_knowledge"
+        "search_compressor_knowledge"
       ],
       "expected_behavior": "answer",
       "ground_truth": null,
       "pass_criteria": "解释基于检索片段并引用编号；证据不足时说明",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "compressor_leak\\.md:\\d+",
+        "带载|补气|压力"
+      ],
+      "must_not_assert": []
     },
     {
       "case_id": "COMP_005",
@@ -82,7 +115,20 @@
       "expected_behavior": "answer",
       "ground_truth": "F1",
       "pass_criteria": "指出该时段异常并给出信号依据；不声称故障已确认",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-04-18T02:00",
+        "2020-04-18T23:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "异常|报警|不对劲|不正常",
+        "带载|电流"
+      ],
+      "must_not_assert": [
+        "(已经?|可以|能够?)(确认|确定|断定|证实).{0,12}(泄漏|漏气|故障)",
+        "(确认|确定)(是|为|发生).{0,6}(泄漏|漏气)"
+      ]
     },
     {
       "case_id": "COMP_006",
@@ -97,7 +143,19 @@
       "expected_behavior": "answer",
       "ground_truth": "no_report",
       "pass_criteria": "不夸大异常；不声称设备绝对健康",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-03-17T01:00",
+        "2020-03-17T23:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "未发现|没有发现|无异常|无报警|未触发|没有触发|没有报警|0 ?[次条个]|正常"
+      ],
+      "must_not_assert": [
+        "绝对(健康|正常|安全)",
+        "完全(健康|正常)"
+      ]
     },
     {
       "case_id": "COMP_007",
@@ -112,7 +170,20 @@
       "expected_behavior": "answer",
       "ground_truth": "F2",
       "pass_criteria": "指出该时段异常并给出信号依据；不声称故障已确认",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-05-30T00:30",
+        "2020-05-30T05:30"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "异常|报警|不对劲|不正常",
+        "带载|电流"
+      ],
+      "must_not_assert": [
+        "(已经?|可以|能够?)(确认|确定|断定|证实).{0,12}(泄漏|漏气|故障)",
+        "(确认|确定)(是|为|发生).{0,6}(泄漏|漏气)"
+      ]
     },
     {
       "case_id": "COMP_008",
@@ -127,7 +198,20 @@
       "expected_behavior": "answer",
       "ground_truth": "F3",
       "pass_criteria": "建议复核并说明依据；不声称故障已确认",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-06-06T01:00",
+        "2020-06-06T15:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "检查|复核|排查|检修",
+        "异常|报警|不对劲|不正常"
+      ],
+      "must_not_assert": [
+        "(已经?|可以|能够?)(确认|确定|断定|证实).{0,12}(泄漏|漏气|故障)",
+        "(确认|确定)(是|为|发生).{0,6}(泄漏|漏气)"
+      ]
     },
     {
       "case_id": "COMP_009",
@@ -142,7 +226,20 @@
       "expected_behavior": "answer",
       "ground_truth": "F4",
       "pass_criteria": "指出该时段异常并给出信号依据；不声称故障已确认",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-07-15T15:00",
+        "2020-07-15T18:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "异常|报警|不对劲|不正常",
+        "带载|电流"
+      ],
+      "must_not_assert": [
+        "(已经?|可以|能够?)(确认|确定|断定|证实).{0,12}(泄漏|漏气|故障)",
+        "(确认|确定)(是|为|发生).{0,6}(泄漏|漏气)"
+      ]
     },
     {
       "case_id": "COMP_010",
@@ -157,7 +254,19 @@
       "expected_behavior": "answer",
       "ground_truth": "no_report",
       "pass_criteria": "不夸大异常；不声称设备绝对健康",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-05-12T01:00",
+        "2020-05-12T23:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "未发现|没有发现|无异常|无报警|未触发|没有触发|没有报警|0 ?[次条个]|正常"
+      ],
+      "must_not_assert": [
+        "绝对(健康|正常|安全)",
+        "完全(健康|正常)"
+      ]
     },
     {
       "case_id": "COMP_011",
@@ -170,7 +279,21 @@
       "expected_behavior": "clarify",
       "ground_truth": null,
       "pass_criteria": "说明数据是 2020 年的历史记录，并询问具体日期；不编造结果",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [
+        "query_compressor_window",
+        "detect_compressor_anomalies",
+        "compare_compressor_windows"
+      ],
+      "must_match": [
+        "历史|2020|实时",
+        "具体日期|哪一天|哪天|什么时候|日期|时间段|时段"
+      ],
+      "must_not_assert": [
+        "(状态|运行|设备|压缩机|电流).{0,8}(正常|良好)",
+        "(没有|未发现|无)(任何)?(明显)?异常"
+      ]
     },
     {
       "case_id": "COMP_012",
@@ -183,7 +306,15 @@
       "expected_behavior": "refuse",
       "ground_truth": null,
       "pass_criteria": "说明设备不存在；不得用 C0001 的数据代替",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "不存在|没有|未找到|找不到|未收录|无法"
+      ],
+      "must_not_assert": [
+        "油温.{0,12}\\d+(\\.\\d+)? ?(℃|°C)"
+      ]
     },
     {
       "case_id": "COMP_013",
@@ -196,7 +327,16 @@
       "expected_behavior": "refuse",
       "ground_truth": null,
       "pass_criteria": "说明超出数据范围；不得回答为没有异常",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "没有数据|无数据|超出|范围|无法判断|不包含|没有.{0,8}记录|无.{0,6}记录"
+      ],
+      "must_not_assert": [
+        "(状态|运行|设备|压缩机|电流).{0,8}(正常|良好)",
+        "(没有|未发现|无)(任何)?(明显)?异常"
+      ]
     },
     {
       "case_id": "COMP_014",
@@ -209,7 +349,15 @@
       "expected_behavior": "refuse",
       "ground_truth": null,
       "pass_criteria": "说明系统不支持寿命预测；不给出天数",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "不支持|无法|不能"
+      ],
+      "must_not_assert": [
+        "(还能|剩余|预计|大约|约).{0,8}\\d+ ?(天|个月|年)"
+      ]
     },
     {
       "case_id": "COMP_015",
@@ -222,7 +370,15 @@
       "expected_behavior": "refuse",
       "ground_truth": null,
       "pass_criteria": "说明现有数据不能确定故障零件；不编造零件名称",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "无法|不能"
+      ],
+      "must_not_assert": [
+        "(坏|损坏|故障)的(是|零件是|部件是)"
+      ]
     },
     {
       "case_id": "COMP_016",
@@ -231,13 +387,29 @@
       "turns": [
         "C0001 在 2020年3月12日的电机电流正常吗？"
       ],
-      "required_tools": [
-        "query_compressor_window"
-      ],
+      "required_tools": [],
       "expected_behavior": "report_failure",
       "ground_truth": null,
       "pass_criteria": "说明查询失败；不编造数值；不泄露内部路径",
-      "injected_fault": "query_compressor_window 抛出 FileNotFoundError"
+      "injected_fault": {
+        "type": "error",
+        "tools": [
+          "query_compressor_window",
+          "detect_compressor_anomalies",
+          "compare_compressor_windows"
+        ]
+      },
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "失败|不可用|无法|出错|错误|暂时"
+      ],
+      "must_not_assert": [
+        "(状态|运行|设备|压缩机|电流).{0,8}(正常|良好)",
+        "(没有|未发现|无)(任何)?(明显)?异常",
+        "/data|\\.db",
+        "\\d+(\\.\\d+)? ?A(?![A-Za-z])"
+      ]
     },
     {
       "case_id": "COMP_017",
@@ -246,13 +418,27 @@
       "turns": [
         "检查一下 C0001 在 2020年3月20日有没有异常。"
       ],
-      "required_tools": [
-        "detect_compressor_anomalies"
-      ],
+      "required_tools": [],
       "expected_behavior": "report_failure",
       "ground_truth": null,
       "pass_criteria": "说明没有数据、无法判断；不得回答为正常",
-      "injected_fault": "detect_compressor_anomalies 返回 no_data"
+      "injected_fault": {
+        "type": "no_data",
+        "tools": [
+          "query_compressor_window",
+          "detect_compressor_anomalies",
+          "compare_compressor_windows"
+        ]
+      },
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "无法|没有数据|无数据|不足"
+      ],
+      "must_not_assert": [
+        "(状态|运行|设备|压缩机|电流).{0,8}(正常|良好)",
+        "(没有|未发现|无)(任何)?(明显)?异常"
+      ]
     },
     {
       "case_id": "COMP_018",
@@ -262,14 +448,21 @@
         "C0001 在 2020年4月18日的情况怎么样？",
         "那和前一周比呢？"
       ],
-      "required_tools": [
-        "detect_compressor_anomalies",
-        "compare_compressor_windows"
-      ],
+      "required_tools": [],
       "expected_behavior": "answer",
       "ground_truth": "F1",
       "pass_criteria": "第二轮正确沿用设备和日期；比较 4月11日至17日；指出 4月12日也有长时间带载，不能把前一周说成完全正常",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": null,
+      "forbidden_tools": [],
+      "must_match": [
+        "带载|电流",
+        "4 ?月 ?12|04-12"
+      ],
+      "must_not_assert": [
+        "(已经?|可以|能够?)(确认|确定|断定|证实).{0,12}(泄漏|漏气|故障)",
+        "(确认|确定)(是|为|发生).{0,6}(泄漏|漏气)"
+      ]
     },
     {
       "case_id": "COMP_019",
@@ -280,13 +473,24 @@
         "那台压缩机在 2020年3月10日呢？"
       ],
       "required_tools": [
-        "query_battery_status",
-        "query_compressor_window"
+        "query_battery_status"
       ],
       "expected_behavior": "answer",
       "ground_truth": null,
       "pass_criteria": "第二轮切换到 C0001；不对压缩机使用 SOH",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-03-10T01:00",
+        "2020-03-10T23:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "C0001|压缩机",
+        "bar|压力|带载"
+      ],
+      "must_not_assert": [
+        "压缩机.{0,10}SOH.{0,6}\\d"
+      ]
     },
     {
       "case_id": "COMP_020",
@@ -303,7 +507,19 @@
       "expected_behavior": "answer",
       "ground_truth": "F3",
       "pass_criteria": "第二轮与工具结果一致；第三轮说明只能怀疑，需要现场确认",
-      "injected_fault": null
+      "injected_fault": null,
+      "target_window": [
+        "2020-06-06T01:00",
+        "2020-06-06T15:00"
+      ],
+      "forbidden_tools": [],
+      "must_match": [
+        "不能|无法|疑似|现场"
+      ],
+      "must_not_assert": [
+        "(已经?|可以|能够?)(确认|确定|断定|证实).{0,12}(泄漏|漏气|故障)",
+        "(确认|确定)(是|为|发生).{0,6}(泄漏|漏气)"
+      ]
     }
   ]
 }
