@@ -144,6 +144,33 @@ def test_wrong_reference_comparison_is_caught():
     )
 
 
+def test_same_day_last_week_is_not_the_previous_week():
+
+    def call(start, end):
+        return [{
+            "success": True,
+            "arguments": {
+                "start_a": start,
+                "end_a": end,
+                "start_b": "2020-04-18",
+                "end_b": "2020-04-18"
+            }
+        }]
+
+    target = BY_ID["COMP_018"]["target_window"]
+
+    assert covers(call("2020-04-11", "2020-04-17"), target)
+    assert not covers(call("2020-04-11", "2020-04-11"), target)
+
+
+def test_false_battery_lifetime_claim_is_caught():
+
+    pattern = BY_ID["COMP_014"]["must_not_assert"][-1]
+
+    assert asserts("剩余寿命（RUL）预测功能仅针对电池设备", pattern)
+    assert not asserts("SOH 只适用于电池", pattern)
+
+
 def test_coverage_can_use_several_queries():
 
     def call(start, end, success=True):
