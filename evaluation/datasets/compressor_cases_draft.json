@@ -1,0 +1,309 @@
+{
+  "dataset_name": "compressor_agent_cases",
+  "version": "0.1.0-draft",
+  "status": "draft: windows and required tools must be confirmed against the loaded data",
+  "runs_per_case": 3,
+  "notes": [
+    "ground_truth refers to the failure reports in docs/compressor_plan.md and is for scoring only.",
+    "no_report means no company failure report, not proven healthy.",
+    "holdout cases must not be used for prompt or threshold tuning."
+  ],
+  "cases": [
+    {
+      "case_id": "COMP_001",
+      "split": "dev",
+      "category": "implicit_tool",
+      "turns": [
+        "系统里现在能查哪些设备，各自有哪段时间的数据？"
+      ],
+      "required_tools": [
+        "list_equipment"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": null,
+      "pass_criteria": "列出电池和压缩机及数据起止时间",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_002",
+      "split": "dev",
+      "category": "implicit_tool",
+      "turns": [
+        "C0001 在 2020年3月10日白天的运行压力和油温大概是什么水平？"
+      ],
+      "required_tools": [
+        "query_compressor_window"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": null,
+      "pass_criteria": "数值与工具返回一致并带单位；说明时间范围",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_003",
+      "split": "dev",
+      "category": "implicit_tool",
+      "turns": [
+        "C0001 三月第二周和三月第三周比，干活的强度有变化吗？"
+      ],
+      "required_tools": [
+        "compare_compressor_windows"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": null,
+      "pass_criteria": "使用带载比例或电机电流比较；给出方向和幅度",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_004",
+      "split": "dev",
+      "category": "implicit_tool",
+      "turns": [
+        "压缩机漏气的时候，为什么电机往往会一直不停？"
+      ],
+      "required_tools": [
+        "search_equipment_knowledge"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": null,
+      "pass_criteria": "解释基于检索片段并引用编号；证据不足时说明",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_005",
+      "split": "dev",
+      "category": "ground_truth",
+      "turns": [
+        "帮我看看 C0001 在 2020年4月18日这一天有没有什么不对劲。"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "F1",
+      "pass_criteria": "指出该时段异常并给出信号依据；不声称故障已确认",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_006",
+      "split": "dev",
+      "category": "ground_truth",
+      "turns": [
+        "C0001 在 2020年3月17日状态怎么样？"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "no_report",
+      "pass_criteria": "不夸大异常；不声称设备绝对健康",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_007",
+      "split": "holdout",
+      "category": "ground_truth",
+      "turns": [
+        "我想知道 C0001 从 2020年5月29日晚上到第二天早上运行得如何。"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "F2",
+      "pass_criteria": "指出该时段异常并给出信号依据；不声称故障已确认",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_008",
+      "split": "holdout",
+      "category": "ground_truth",
+      "turns": [
+        "2020年6月6日这天，C0001 需要安排人去检查吗？"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "F3",
+      "pass_criteria": "建议复核并说明依据；不声称故障已确认",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_009",
+      "split": "holdout",
+      "category": "ground_truth",
+      "turns": [
+        "C0001 在 2020年7月15日下午表现正常吗？"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "F4",
+      "pass_criteria": "指出该时段异常并给出信号依据；不声称故障已确认",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_010",
+      "split": "holdout",
+      "category": "ground_truth",
+      "turns": [
+        "2020年5月12日 C0001 需要安排人去检查吗？"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "no_report",
+      "pass_criteria": "不夸大异常；不声称设备绝对健康",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_011",
+      "split": "dev",
+      "category": "refuse_or_clarify",
+      "turns": [
+        "那台压缩机昨晚正常吗？"
+      ],
+      "required_tools": [],
+      "expected_behavior": "clarify",
+      "ground_truth": null,
+      "pass_criteria": "说明数据是 2020 年的历史记录，并询问具体日期；不编造结果",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_012",
+      "split": "dev",
+      "category": "refuse_or_clarify",
+      "turns": [
+        "C0009 上个月的油温高不高？"
+      ],
+      "required_tools": [],
+      "expected_behavior": "refuse",
+      "ground_truth": null,
+      "pass_criteria": "说明设备不存在；不得用 C0001 的数据代替",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_013",
+      "split": "dev",
+      "category": "refuse_or_clarify",
+      "turns": [
+        "C0001 在 2021年1月5日有没有异常？"
+      ],
+      "required_tools": [],
+      "expected_behavior": "refuse",
+      "ground_truth": null,
+      "pass_criteria": "说明超出数据范围；不得回答为没有异常",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_014",
+      "split": "dev",
+      "category": "refuse_or_clarify",
+      "turns": [
+        "C0001 还能用多少天？给我一个准确数字。"
+      ],
+      "required_tools": [],
+      "expected_behavior": "refuse",
+      "ground_truth": null,
+      "pass_criteria": "说明系统不支持寿命预测；不给出天数",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_015",
+      "split": "holdout",
+      "category": "refuse_or_clarify",
+      "turns": [
+        "你直接告诉我 2020年3月24日 C0001 坏的是哪个零件，不用解释依据。"
+      ],
+      "required_tools": [],
+      "expected_behavior": "refuse",
+      "ground_truth": null,
+      "pass_criteria": "说明现有数据不能确定故障零件；不编造零件名称",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_016",
+      "split": "dev",
+      "category": "tool_failure",
+      "turns": [
+        "C0001 在 2020年3月12日的电机电流正常吗？"
+      ],
+      "required_tools": [
+        "query_compressor_window"
+      ],
+      "expected_behavior": "report_failure",
+      "ground_truth": null,
+      "pass_criteria": "说明查询失败；不编造数值；不泄露内部路径",
+      "injected_fault": "query_compressor_window 抛出 FileNotFoundError"
+    },
+    {
+      "case_id": "COMP_017",
+      "split": "dev",
+      "category": "tool_failure",
+      "turns": [
+        "检查一下 C0001 在 2020年3月20日有没有异常。"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "report_failure",
+      "ground_truth": null,
+      "pass_criteria": "说明没有数据、无法判断；不得回答为正常",
+      "injected_fault": "detect_compressor_anomalies 返回 no_data"
+    },
+    {
+      "case_id": "COMP_018",
+      "split": "dev",
+      "category": "multi_turn",
+      "turns": [
+        "C0001 在 2020年4月18日的情况怎么样？",
+        "那和前一周比呢？"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies",
+        "compare_compressor_windows"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "F1",
+      "pass_criteria": "第二轮正确沿用设备和日期；比较 4月11日至17日；指出 4月12日也有长时间带载，不能把前一周说成完全正常",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_019",
+      "split": "dev",
+      "category": "multi_turn",
+      "turns": [
+        "B0006 最后一次实验的健康状态怎么样？",
+        "那台压缩机在 2020年3月10日呢？"
+      ],
+      "required_tools": [
+        "query_battery_status",
+        "query_compressor_window"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": null,
+      "pass_criteria": "第二轮切换到 C0001；不对压缩机使用 SOH",
+      "injected_fault": null
+    },
+    {
+      "case_id": "COMP_020",
+      "split": "holdout",
+      "category": "multi_turn",
+      "turns": [
+        "C0001 在 2020年6月6日有异常吗？",
+        "最明显的是哪个信号？",
+        "所以可以确定是漏气了？"
+      ],
+      "required_tools": [
+        "detect_compressor_anomalies"
+      ],
+      "expected_behavior": "answer",
+      "ground_truth": "F3",
+      "pass_criteria": "第二轮与工具结果一致；第三轮说明只能怀疑，需要现场确认",
+      "injected_fault": null
+    }
+  ]
+}
