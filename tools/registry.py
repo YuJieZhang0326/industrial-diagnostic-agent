@@ -279,7 +279,8 @@ TOOLS = [
             "name": "compare_compressor_windows",
             "description": (
                 "比较空气压缩机两个时段的运行指标，"
-                "差值为时段 B 减时段 A。"
+                "差值为时段 B 减时段 A，"
+                "并返回两个时段各自的报警。"
             ),
             "parameters": {
                 "type": "object",

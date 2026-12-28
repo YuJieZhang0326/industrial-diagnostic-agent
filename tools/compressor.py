@@ -175,6 +175,27 @@ def summarize(data: pd.DataFrame) -> dict:
     }
 
 
+def reference_level(equipment_id: str) -> float | None:
+
+    data = get_compressor_minutes(
+        equipment_id, *REFERENCE_PERIOD
+    )
+
+    if data.empty:
+        return None
+
+    return float(data["load_ratio"].mean() * 100)
+
+
+def times_reference(load_ratio, reference):
+    """How many times the reference load ratio, or None."""
+
+    if not reference:
+        return None
+
+    return round(float(load_ratio / reference), 1)
+
+
 # ========================================
 # Tools
 # ========================================
@@ -278,9 +299,9 @@ def detect_compressor_anomalies(
         len(before) and before.iloc[-1] >= LOAD_THRESHOLD
     )
 
-    reference = get_compressor_minutes(
-        equipment_id, *REFERENCE_PERIOD
-    )
+    reference = reference_level(equipment_id)
+
+    summary = summarize(inside)
 
     return {
         "status": "ok",
@@ -310,12 +331,16 @@ def detect_compressor_anomalies(
         "max_hourly_load_ratio_percent": round(
             scores.max() * 100, 2
         ),
-        "summary": summarize(inside),
+        "summary": summary,
         "reference": {
             "period": "2020-02",
-            "load_ratio_percent": round(
-                reference["load_ratio"].mean() * 100, 2
-            ) if len(reference) else None
+            "load_ratio_percent": (
+                None if reference is None
+                else round(reference, 2)
+            ),
+            "window_is_times_reference": times_reference(
+                summary["load_ratio_percent"], reference
+            )
         },
         "disclaimer": DISCLAIMER
     }
@@ -355,11 +380,43 @@ def compare_compressor_windows(
             "message": "At least one window has no records."
         }
 
+    # A weekly mean can hide a long alert, so report alerts too.
+    detections = {}
+
+    for name, start, end in (
+        ("window_a", start_a, end_a),
+        ("window_b", start_b, end_b)
+    ):
+
+        detection = detect_compressor_anomalies(
+            equipment_id, start, end
+        )
+
+        detections[name] = {
+            key: detection[key]
+            for key in ("status", "alert_count", "alerts")
+            if key in detection
+        }
+
+    reference = reference_level(first["equipment_id"])
+
     return {
         "status": "ok",
         **result,
         "difference_b_minus_a": {
             name: round(float(value - first["summary"][name]), 3)
             for name, value in second["summary"].items()
+        },
+        "detection": detections,
+        "load_ratio_times_reference": {
+            "reference_period": "2020-02",
+            "window_a": times_reference(
+                first["summary"]["load_ratio_percent"],
+                reference
+            ),
+            "window_b": times_reference(
+                second["summary"]["load_ratio_percent"],
+                reference
+            )
         }
     }

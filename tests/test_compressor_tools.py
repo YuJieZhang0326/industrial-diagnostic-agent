@@ -24,7 +24,8 @@ from tools.compressor import (
     detect_compressor_anomalies,
     list_equipment,
     parse_window,
-    query_compressor_window
+    query_compressor_window,
+    times_reference
 )
 
 from tools.registry import TOOLS
@@ -201,6 +202,18 @@ def test_compare_windows(compressor_db):
     assert result["difference_b_minus_a"][
         "load_ratio_percent"
     ] == pytest.approx(15, abs=0.1)
+
+    # The weekly or daily mean must not hide an alert.
+    assert result["detection"]["window_a"]["alert_count"] == 0
+    assert result["detection"]["window_b"]["alert_count"] == 1
+
+    json.dumps(result, allow_nan=False)
+
+
+def test_times_reference():
+
+    assert times_reference(16.08, 6.07) == 2.6
+    assert times_reference(16.08, None) is None
 
 
 def test_list_equipment(compressor_db):

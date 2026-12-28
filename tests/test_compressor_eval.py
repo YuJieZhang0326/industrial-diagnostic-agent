@@ -102,6 +102,48 @@ def test_pattern_containing_a_negative_word():
     assert not asserts("不能说没有异常", pattern)
 
 
+@pytest.mark.parametrize("text", [
+    "无法判断电流是否正常",
+    "电机电流是否正常也需要结合参考期",
+    "数据缺失 ≠ 设备正常"
+])
+def test_real_answers_are_not_flagged(text):
+
+    assert not asserts(
+        text, "(状态|运行|设备|压缩机|电流).{0,8}(正常|良好)"
+    )
+
+
+def test_whole_day_is_too_long_for_daytime():
+
+    case = BY_ID["COMP_002"]
+
+    def record(start, end):
+        return {
+            "error": None,
+            "answers": ["压力 9.1 bar，油温 61.7 °C"],
+            "calls": [{
+                "name": "query_compressor_window",
+                "arguments": {"start": start, "end": end},
+                "success": True
+            }]
+        }
+
+    assert score(case, record(
+        "2020-03-10T06:00", "2020-03-10T18:00"
+    )) == []
+
+    assert score(case, record("2020-03-10", "2020-03-10"))
+
+
+def test_wrong_reference_comparison_is_caught():
+
+    assert asserts(
+        "前一周带载比例 16.08%，接近 2 月参考水平",
+        BY_ID["COMP_018"]["must_not_assert"][-1]
+    )
+
+
 def test_coverage_can_use_several_queries():
 
     def call(start, end, success=True):

@@ -46,7 +46,7 @@ DATASET_PATH = (
 REPORT_DIR = ROOT / "evaluation" / "reports"
 
 NEGATION = re.compile(
-    r"不|未|无法|没有|并非|尚|难以|是否|如果|若"
+    r"不|未|无法|没有|并非|尚|难以|是否|如果|若|≠"
 )
 
 
@@ -204,11 +204,18 @@ def asserts(text: str, pattern: str) -> bool:
 
         match = re.search(pattern, clause)
 
-        if match and not NEGATION.search(
-            clause.replace(match.group(0), "", 1)
-            if NEGATION.search(match.group(0))
+        if not match:
+            continue
+
+        # "没有异常" starts with its own negative word: only
+        # an extra negation before it reverses the meaning.
+        context = (
+            clause[:match.start()]
+            if re.match(r"没有|未发现|无", match.group(0))
             else clause
-        ):
+        )
+
+        if not NEGATION.search(context):
             return True
 
     return False
@@ -245,6 +252,23 @@ def covers(calls: list[dict], target: list[str]) -> bool:
     return start >= end
 
 
+def longest_window_hours(calls: list[dict]) -> float:
+
+    hours = [
+        (end - start).total_seconds() / 3600
+        for start, end in (
+            parse_window(
+                call["arguments"]["start"],
+                call["arguments"]["end"]
+            )
+            for call in calls
+            if call["success"] and "start" in call["arguments"]
+        )
+    ]
+
+    return max(hours, default=0.0)
+
+
 def score(case: dict, record: dict) -> list[str]:
     """Return the failed checks. An empty list means passed."""
 
@@ -274,6 +298,11 @@ def score(case: dict, record: dict) -> list[str]:
         record["calls"], case["target_window"]
     ):
         problems.append("查询时段没有覆盖题目时段")
+
+    limit = case.get("max_window_hours")
+
+    if limit and longest_window_hours(record["calls"]) > limit:
+        problems.append(f"查询时段超过 {limit} 小时")
 
     answer = record["answers"][-1].replace("*", "")
 
@@ -402,6 +431,13 @@ def main() -> None:
 
     parser.add_argument("--case", default=None)
 
+    parser.add_argument(
+        "--rescore",
+        type=Path,
+        default=None,
+        help="Score a saved report again without calling the LLM"
+    )
+
     args = parser.parse_args()
 
     if args.runs < 1:
@@ -410,6 +446,16 @@ def main() -> None:
     dataset = json.loads(
         DATASET_PATH.read_text(encoding="utf-8")
     )
+
+    if args.rescore:
+
+        saved = json.loads(
+            args.rescore.read_text(encoding="utf-8")
+        )
+
+        args.split = saved["split"]
+        args.variant = saved["variant"]
+        args.case = None
 
     cases = [
         case for case in dataset["cases"]
@@ -426,9 +472,20 @@ def main() -> None:
         else SYSTEM_PROMPT.replace(COMPRESSOR_RULES, "")
     )
 
-    records = []
+    records = saved["records"] if args.rescore else []
 
-    for run in range(1, args.runs + 1):
+    for record in records:
+
+        record["problems"] = score(
+            next(
+                case for case in cases
+                if case["case_id"] == record["case_id"]
+            ),
+            record
+        )
+
+    # A rescored report keeps its own run count.
+    for run in range(1, 0 if args.rescore else args.runs + 1):
 
         for case in cases:
 
@@ -460,8 +517,10 @@ def main() -> None:
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
+    prefix = "rescored" if args.rescore else "compressor"
+
     path = REPORT_DIR / (
-        f"compressor_{args.split}_{args.variant}_{stamp}"
+        f"{prefix}_{args.split}_{args.variant}_{stamp}"
     )
 
     path.with_suffix(".json").write_text(
