@@ -1,4 +1,13 @@
-from tools.knowledge import search_battery_knowledge
+from tools.compressor import (
+    compare_compressor_windows,
+    detect_compressor_anomalies,
+    list_equipment,
+    query_compressor_window
+)
+from tools.knowledge import (
+    search_battery_knowledge,
+    search_compressor_knowledge
+)
 from tools.anomaly import detect_battery_ml_anomalies
 from tools.ml import estimate_battery_soh
 from tools.database import (
@@ -13,6 +22,25 @@ from tools.database import (
 BATTERY_ID = {
     "type": "string",
     "description": "电池编号，例如 B0005、B0006、B0007、B0018"
+}
+
+
+COMPRESSOR_ID = {
+    "type": "string",
+    "description": "空气压缩机编号，例如 C0001"
+}
+
+START_TIME = {
+    "type": "string",
+    "description": "开始时间，YYYY-MM-DD 或 YYYY-MM-DDTHH:MM"
+}
+
+END_TIME = {
+    "type": "string",
+    "description": (
+        "结束时间，格式同开始时间。"
+        "只写日期时包含当天全天。单次最多 7 天"
+    )
 }
 
 
@@ -184,6 +212,125 @@ TOOLS = [
                 "additionalProperties": False
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_equipment",
+            "description": (
+                "列出系统中的所有设备（电池和空气压缩机）、"
+                "编号及可用数据范围。"
+                "用户没有说明设备编号，或询问系统有哪些设备时使用。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "query_compressor_window",
+            "description": (
+                "查询空气压缩机在指定时段的运行概况，"
+                "包括带载比例、电机电流、压力、油温和数据完整率。"
+                "只做统计，不判断是否异常。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "equipment_id": COMPRESSOR_ID,
+                    "start": START_TIME,
+                    "end": END_TIME
+                },
+                "required": ["equipment_id", "start", "end"],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "detect_compressor_anomalies",
+            "description": (
+                "检测空气压缩机在指定时段是否长时间持续带载，"
+                "返回报警时间、运行概况和参考期水平。"
+                "用户询问压缩机是否正常、有无异常或是否需要检查时使用。"
+                "报警不代表已确认的故障。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "equipment_id": COMPRESSOR_ID,
+                    "start": START_TIME,
+                    "end": END_TIME
+                },
+                "required": ["equipment_id", "start", "end"],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "compare_compressor_windows",
+            "description": (
+                "比较空气压缩机两个时段的运行指标，"
+                "差值为时段 B 减时段 A，"
+                "并返回两个时段各自的报警。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "equipment_id": COMPRESSOR_ID,
+                    "start_a": START_TIME,
+                    "end_a": END_TIME,
+                    "start_b": START_TIME,
+                    "end_b": END_TIME
+                },
+                "required": [
+                    "equipment_id",
+                    "start_a",
+                    "end_a",
+                    "start_b",
+                    "end_b"
+                ],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_compressor_knowledge",
+            "description": (
+                "检索空气压缩机知识库。"
+                "适用于工作原理、信号含义、带载比例、"
+                "空气泄漏、检测规则及诊断局限。"
+                "不能替代实际运行数据查询。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "需要检索的专业知识问题"
+                    },
+                    "top_k": {
+                        "type": "integer",
+                        "description": "返回知识片段数量",
+                        "minimum": 1,
+                        "maximum": 10,
+                        "default": 3
+                    }
+                },
+                "required": ["query"],
+                "additionalProperties": False
+            }
+        }
     }
 ]
 
@@ -196,7 +343,12 @@ TOOL_REGISTRY = {
     "query_battery_statistics": query_battery_statistics,
     "query_battery_anomalies": query_battery_anomalies,
     "estimate_battery_soh": estimate_battery_soh,
-    "detect_battery_ml_anomalies": detect_battery_ml_anomalies
+    "detect_battery_ml_anomalies": detect_battery_ml_anomalies,
+    "list_equipment": list_equipment,
+    "query_compressor_window": query_compressor_window,
+    "detect_compressor_anomalies": detect_compressor_anomalies,
+    "compare_compressor_windows": compare_compressor_windows,
+    "search_compressor_knowledge": search_compressor_knowledge
 }
 
 

@@ -63,7 +63,13 @@ def test_v2_tool_coverage():
         for tool in case.expected_tools
     }
 
-    assert covered == set(TOOL_REGISTRY)
+    # V2 covers the battery tools only.
+    battery_tools = {
+        name for name in TOOL_REGISTRY
+        if "battery" in name
+    }
+
+    assert covered == battery_tools
 
 
 def test_v2_retrieval_annotations():

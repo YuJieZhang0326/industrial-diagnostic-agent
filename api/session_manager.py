@@ -23,31 +23,38 @@ class SessionManager:
 
         self._graph = None
 
-        self._sessions = set()
+        # 每个会话一把锁：同一会话串行，不同会话并行
+        self._session_locks: dict[str, Lock] = {}
 
-        self._lock = Lock()
+        # 只保护会话表，持有时间极短
+        self._registry_lock = Lock()
+
+        # 只保护 Agent 的首次构建
+        self._graph_lock = Lock()
 
     # 延迟初始化 Agent
     def _get_graph(self):
 
-        if self._graph is None:
+        with self._graph_lock:
 
-            self._graph = build_agent(
-                checkpointer=InMemorySaver()
-            )
+            if self._graph is None:
 
-        return self._graph
+                self._graph = build_agent(
+                    checkpointer=InMemorySaver()
+                )
+
+            return self._graph
 
     # 创建独立会话
     def create_session(self) -> str:
 
-        with self._lock:
+        session_id = str(uuid4())
 
-            session_id = str(uuid4())
+        with self._registry_lock:
 
-            self._sessions.add(session_id)
+            self._session_locks[session_id] = Lock()
 
-            return session_id
+        return session_id
 
     # 检查会话是否存在
     def session_exists(
@@ -55,9 +62,9 @@ class SessionManager:
         session_id: str
     ) -> bool:
 
-        with self._lock:
+        with self._registry_lock:
 
-            return session_id in self._sessions
+            return session_id in self._session_locks
 
     # 执行多轮对话
     def chat(
@@ -78,11 +85,18 @@ class SessionManager:
 
         started_at = perf_counter()
 
-        with self._lock:
+        with self._registry_lock:
 
-            if session_id not in self._sessions:
+            session_lock = self._session_locks.get(
+                session_id
+            )
 
-                raise KeyError("会话不存在")
+        if session_lock is None:
+
+            raise KeyError("会话不存在")
+
+        # 调用大模型期间只占用当前会话的锁
+        with session_lock:
 
             graph = self._get_graph()
 

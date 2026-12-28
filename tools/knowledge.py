@@ -4,7 +4,10 @@ import json
 from functools import lru_cache
 
 from rag.embedding import MODEL_NAME
-from rag.vector_store import load_vector_store
+from rag.vector_store import (
+    COMPRESSOR_INDEX_DIR,
+    load_vector_store
+)
 from rag.faiss_retriever import retrieve_faiss
 
 
@@ -14,10 +17,29 @@ def get_knowledge_store():
     return load_vector_store()
 
 
+@lru_cache(maxsize=1)
+def get_compressor_store():
+
+    return load_vector_store(COMPRESSOR_INDEX_DIR)
+
+
 def search_battery_knowledge(
     query: str,
     top_k: int = 3
 ) -> dict:
+
+    return search_store(query, top_k, get_knowledge_store)
+
+
+def search_compressor_knowledge(
+    query: str,
+    top_k: int = 3
+) -> dict:
+
+    return search_store(query, top_k, get_compressor_store)
+
+
+def search_store(query: str, top_k: int, get_store) -> dict:
 
     # 1. Validate input
 
@@ -37,7 +59,7 @@ def search_battery_knowledge(
 
     # 2. Load cached knowledge store
 
-    index, chunks = get_knowledge_store()
+    index, chunks = get_store()
 
     # 3. Retrieve relevant knowledge
 

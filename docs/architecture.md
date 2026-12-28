@@ -17,13 +17,15 @@ flowchart TD
     TR --> DB[SQLite Query Tools]
     TR --> ML[XGBoost SOH Service]
     TR --> AD[Multi-method Anomaly Detection]
+    TR --> CP[Compressor Window and Leak Tools]
     TR --> RAG[RAG Knowledge Retrieval]
 
     SV --> DB
     SV --> ML
     SV --> AD
 
-    DB --> DATA[(Battery Database)]
+    DB --> DATA[(SQLite: battery and compressor)]
+    CP --> DATA
     ML --> MODEL[Trained XGBoost Model]
     AD --> IF[Isolation Forest Model]
 

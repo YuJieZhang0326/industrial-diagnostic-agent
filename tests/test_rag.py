@@ -452,7 +452,7 @@ def saved_store(
     monkeypatch.setattr(
         vector_store_module,
         "load_documents",
-        lambda: sample_documents
+        lambda directory: sample_documents
     )
 
     monkeypatch.setattr(

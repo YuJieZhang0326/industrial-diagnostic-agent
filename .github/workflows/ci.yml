@@ -54,4 +54,9 @@ jobs:
             tests/test_rag.py \
             tests/test_evaluation.py \
             tests/test_dataset_versions.py \
+            tests/test_session_concurrency.py \
+            tests/test_new_pipelines.py \
+            tests/test_compressor.py \
+            tests/test_compressor_tools.py \
+            tests/test_compressor_eval.py \
             -q --tb=short

@@ -1,26 +1,28 @@
 # Industrial Diagnostic Agent
 
-**工业电池智能诊断平台**
+**工业设备智能诊断平台：锂电池 + 空气压缩机**
 
-An end-to-end AI-assisted battery health analysis platform combining
+An end-to-end AI-assisted equipment diagnosis platform combining
 industrial data, machine learning, multi-method anomaly detection,
 LLM agents, retrieval-augmented generation and interactive visualization.
 
-Built using the NASA Battery Aging Dataset.
+Built on two public datasets: NASA Battery Aging (4 cells) and
+MetroPT-3 (one metro-train air compressor with reported failures).
 
 ## Project Highlights
 
 | Metric | Result |
 |---|---:|
-| Historical discharge records | 636 |
-| Batteries | 4 |
-| Registered Agent tools | 8 |
-| REST API paths | 9 |
-| Dashboard modules | 6 |
-| Automated tests | 295 |
-| Independent CI test suite | 122 |
-| Agent evaluation cases | 30 |
+| Equipment types | 2 (battery, air compressor) |
+| Registered Agent tools | 13 |
+| Reported compressor failures detected (May-Aug test period) | 3/3 |
+| Alerts without a failure report: threshold vs Isolation Forest | 5 vs 53 |
+| Agent holdout evaluation, after human review | 17/18 runs |
+| Automated tests | 358 |
+| Independent CI test suite | 185 |
 | Docker image disk usage reduction | 68.4% |
+
+These are small-sample results. See [Limitations](#limitations).
 
 ## Platform Demonstration
 
@@ -39,7 +41,9 @@ Built using the NASA Battery Aging Dataset.
 - **Industrial database:** SQLite-based battery status, history,
   ranking, statistics and SOH fluctuation queries.
 - **Machine learning:** XGBoost post-discharge SOH estimation.
-- **Anomaly detection:** SOH rules, Z-Score and Isolation Forest.
+- **Battery anomaly detection:** SOH rules, Z-Score and Isolation Forest.
+- **Compressor leak detection:** rolling load-ratio threshold, chosen
+  over Isolation Forest on time-separated data.
 - **Agent orchestration:** DeepSeek, LangChain and LangGraph with
   tool calling and multi-turn conversations.
 - **RAG:** Multilingual E5 embeddings, FAISS vector retrieval
@@ -48,6 +52,8 @@ Built using the NASA Battery Aging Dataset.
   and unified error handling.
 - **Frontend:** Chinese Streamlit dashboard with interactive
   Plotly visualizations.
+- **Concurrency:** one lock per session, so different users do not wait
+  for each other; tool failures no longer break a conversation.
 - **Engineering:** Docker Compose, uv dependency locking,
   automated testing and GitHub Actions.
 
@@ -59,7 +65,7 @@ flowchart TD
     UI --> API[FastAPI]
     API --> AG[LangGraph Agent]
     AG <--> LLM[DeepSeek LLM]
-    AG --> TOOLS[8 Diagnostic Tools]
+    AG --> TOOLS[13 Diagnostic Tools]
     TOOLS --> DB[(SQLite)]
     TOOLS --> ML[XGBoost]
     TOOLS --> AD[Anomaly Detection]
@@ -102,30 +108,79 @@ Battery B0018, latest historical experimental record:
 These are historical experimental results, not real-time device
 monitoring. Anomaly candidates are not confirmed failures.
 
+## Compressor Leak Detection
+
+Settings were selected on March-April data. The May-August period was
+then scored once.
+
+| Test period | Load threshold | Isolation Forest |
+|---|---:|---:|
+| Reported failures detected | 3/3 | 3/3 |
+| Delay after the reported start | 41-45 min | 55-165 min |
+| Alerts without a failure report | 5 | 53 |
+
+The deployed rule raises an alert when the compressor was loaded for at
+least 95% of the past hour. The simpler method was more precise, faster
+and easier to explain. An alert without a report is not necessarily
+false: on 2020-03-29 the compressor ran loaded all day, like a reported
+failure, but no report exists.
+
+## Battery SOH: Leakage Check
+
+`mean_current x discharge_time` almost equals capacity, which defines
+SOH. A formula without any model therefore beats XGBoost.
+
+| Held-out battery | XGBoost R2 | Without discharge time | Formula only |
+|---|---:|---:|---:|
+| B0005 | 0.965 | 0.967 | 0.999 |
+| B0006 | 0.580 | 0.820 | 0.998 |
+| B0007 | 0.954 | 0.962 | 0.998 |
+| B0018 | 0.950 | 0.967 | 0.999 |
+
+The deployed model still uses all nine full-discharge features, so its
+scores must not be read as early or partial-discharge prediction.
+Reproduce with `python -m pipelines.train_soh_model --evaluate-only`.
+
 ## Agent Evaluation
 
-The expanded V2 development evaluation contains 30 cases
-and covers all eight registered tools.
+### Compressor cases (current version)
 
-| Metric | Result |
-|---|---:|
-| Completion rate | 100% (30/30) |
-| Tool task pass rate | 100% |
-| Macro tool precision | 90.77% |
-| Macro tool recall | 100% |
-| Argument checks | 28/28 |
-| RAG Hit Rate@3 | 100% |
-| RAG Recall@3 | 96.43% |
-| RAG MRR@3 | 0.9286 |
-| Numerical checks | 34/34 |
-| Traceable citations | 47/47 |
-| Mean latency | 2.85 s |
-| P95 latency | 5.43 s |
+20 cases, 3 runs each: questions that do not name a tool, periods with
+known failures, unanswerable questions, injected tool failures and
+multi-turn dialogue. 14 cases were used for development. The other 6
+were run once, after the version was frozen.
 
-Retrieval relevance is annotated for seven cases.
-Numerical scoring covers 34 annotated checks in 18 cases.
+| Holdout | Automatic score | After human review |
+|---|---:|---:|
+| Full Agent | 16/18 | 17/18 |
+| Without compressor prompt rules | 16/18 | 17/18 |
+
+- The prompt rules did not improve the holdout total.
+- One real failure is open: for "the evening until the next morning" the
+  Agent once skipped 00:00-06:00 and missed an alert.
+- The first automatic scorer gave a perfect development score. Reading
+  every answer showed it was too lenient; stricter scoring gave 36/42.
+
+[Full results and reviewed failures](evaluation/results/compressor_v1.md)
+
+### Battery regression (30 cases)
+
+Repeated after the compressor tools were added, to check that existing
+behaviour still works. One run per version. Most questions name the
+method to use, so these scores are optimistic.
+
+| Metric | v1.0.0 | Current |
+|---|---:|---:|
+| Tool task pass rate | 30/30 | 30/30 |
+| Macro tool precision | 90.77% | 96.54% |
+| Argument checks | 28/28 | 28/28 |
+| Numerical checks | 34/34 | 34/34 |
+| Traceable citations | 47/47 | 41/41 |
+| RAG Recall@3 (7 cases, 16 chunks) | 96.43% | 96.43% |
+| Mean latency | 2.85 s | 2.83 s |
+| P95 latency | 5.43 s | 5.73 s |
+
 Citation traceability is not semantic faithfulness.
-Results are from a single development evaluation run.
 
 ## Docker Optimization
 
@@ -162,6 +217,7 @@ The full diagnostic platform requires the following local resources:
 | SOH model | artifacts/xgboost_soh_model.joblib |
 | Anomaly model | artifacts/isolation_forest_model.joblib |
 | Embedding model | artifacts/embedding_model/ |
+| Compressor data (optional) | data/raw/MetroPT3(AirCompressor).csv |
 | FAISS index | knowledge/index/battery_knowledge.faiss |
 | Knowledge chunks | knowledge/index/chunks.json |
 | API configuration | .env |
@@ -169,9 +225,24 @@ The full diagnostic platform requires the following local resources:
 Generated data, trained models and credentials are not stored
 in Git or copied into the Docker image.
 
-Prepare the database and trusted model artifacts separately
-using the project data-processing pipelines and original training resources.
-A clean repository clone alone does not provide all runtime resources.
+A clean clone does not include these resources. Build them as follows.
+
+### Prepare Data and Models
+
+1. Copy `multi_battery_features.csv` and `multi_battery_soh.csv` from
+   [ev-battery-health-prediction](https://github.com/YuJieZhang0326/ev-battery-health-prediction/tree/main/data)
+   to `data/raw/`.
+2. Download [MetroPT-3](https://archive.ics.uci.edu/dataset/791/metropt+3+dataset)
+   and extract the CSV to `data/raw/`.
+3. Run:
+
+```bash
+./scripts/run_project.sh python -m pipelines.load_data
+./scripts/run_project.sh python -m pipelines.train_soh_model
+./scripts/run_project.sh python -m pipelines.train_anomaly_model
+./scripts/run_project.sh python -m pipelines.load_compressor "data/raw/MetroPT3(AirCompressor).csv"
+./scripts/run_project.sh python -m pipelines.evaluate_compressor --split test
+```
 
 ### Prepare RAG Resources
 
@@ -218,12 +289,18 @@ With the required local test resources:
 ./scripts/run_project.sh python -m pytest tests/ -q
 ```
 
-Latest verified local result: **295 passed**.
+Latest verified local result: **358 passed**.
 
 GitHub Actions provides an independent test suite without local
 database, model artifacts or LLM credentials.
 
 [Continuous Integration workflow](../../actions)
+
+### Run the Compressor Agent Evaluation
+
+```bash
+./scripts/run_project.sh python -m evaluation.compressor_eval --split dev
+```
 
 ### Run the V2 Agent Evaluation
 
@@ -264,18 +341,33 @@ industrial-diagnostic-agent/
 - [System architecture](docs/architecture.md)
 - [Agent workflow](docs/agent_workflow.md)
 - [Development history](docs/development_log.md)
+- [Compressor plan and detection results](docs/compressor_plan.md)
+- [Compressor Agent evaluation](evaluation/results/compressor_v1.md)
 - [Golden Dataset V2](evaluation/datasets/golden_dataset_v2.json)
 
 ## Limitations
 
+- Compressor results come from one machine, one failure type (air leak)
+  and three test failures. They do not show general fault diagnosis.
+- Small leaks may stay below the 95% alert threshold.
+- Only four batteries are available, and full-discharge features almost
+  directly encode SOH.
+- The dashboard charts cover batteries only; the compressor is available
+  through the AI chat.
 - Historical laboratory data is not live device telemetry.
 - SOH estimation is post-discharge, not future SOH or RUL forecasting.
 - B0018 has been used for exploratory model evaluation.
 - Anomaly candidates are not confirmed equipment failures.
-- The evaluation dataset is not an independent final test set.
+- The battery evaluation dataset is not an independent final test set.
 - Local sessions are not durable production session storage.
 - Retrieved knowledge and selected tool results are sent to a remote LLM.
 - This prototype is not intended for industrial safety certification.
+
+## Data Credits
+
+- NASA Battery Aging Dataset, NASA Prognostics Center of Excellence.
+- MetroPT-3 Dataset: Davari, Veloso, Ribeiro and Gama (2021), UCI Machine
+  Learning Repository, https://doi.org/10.24432/C5VW3R, CC BY 4.0.
 
 ## Author
 
