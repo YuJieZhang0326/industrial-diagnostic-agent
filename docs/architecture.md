@@ -81,7 +81,7 @@ not an industrial safety certification system.
 | Tool exceptions become tool messages | An unanswered tool call would break later turns of the conversation. |
 | Load-ratio threshold instead of Isolation Forest | Same 3/3 failures found, with 5 instead of 53 alerts without a failure report. |
 | Separate battery and compressor indexes | Prevents citations from the wrong equipment type. |
-| FAISS with a small knowledge base | Pipeline prototype; no measured gain at this size (see README). |
+| FAISS with a small knowledge base | Pipeline prototype; keyword search scored higher at this size (see README). |
 
 ## Module Boundaries
 

@@ -195,9 +195,19 @@ Citation traceability is not semantic faithfulness.
 ### Is vector retrieval needed here?
 
 Not at the current size. The knowledge base has 22 chunks, about 3,700
-characters, and would fit directly in the prompt. On the 7 retrieval
-cases, plain keyword matching (character TF-IDF, original question as
-the query) also finds every relevant chunk in its top 3.
+characters, and would fit directly in the prompt. Keyword matching also
+scored higher on the 7 retrieval cases, with the original question as
+the query:
+
+| Method | Recall@3 |
+|---|---:|
+| Character TF-IDF (keyword) | 100.00% |
+| E5 embeddings | 85.71% |
+
+E5 missed one of two relevant chunks in two cases. The questions reuse
+terms from the documents, which favours keyword matching, and 7 cases
+are too few for a general conclusion. The 96.43% above used search
+queries written by the Agent, so it is not directly comparable.
 
 The RAG module is therefore a pipeline prototype. It provides citable
 chunk IDs and can take larger manuals later, but this project does not
