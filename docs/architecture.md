@@ -71,3 +71,27 @@ remote LLM during response generation.
 
 This system is a research and engineering prototype,
 not an industrial safety certification system.
+
+## Design Decisions
+
+| Decision | Reason |
+|---|---|
+| LangGraph instead of a hand-written loop | Checkpointed multi-turn state and tool error handling. The earlier loop is kept in `examples/`. |
+| One lock per session | A global lock made different users wait for each other. |
+| Tool exceptions become tool messages | An unanswered tool call would break later turns of the conversation. |
+| Load-ratio threshold instead of Isolation Forest | Same 3/3 failures found, with 5 instead of 53 alerts without a failure report. |
+| Separate battery and compressor indexes | Prevents citations from the wrong equipment type. |
+| FAISS with a small knowledge base | Pipeline prototype; no measured gain at this size (see README). |
+
+## Module Boundaries
+
+- `llm/langchain_client.py` serves the production Agent.
+  `llm/client.py` is the plain OpenAI-compatible client, used only by
+  `examples/`.
+- `rag/faiss_retriever.py` is the only production retriever.
+- `agent/prompts.py` holds the system prompt used by the Agent and the
+  evaluation.
+- `tools/registry.py` holds the tool schemas and the name-to-function map.
+  Tool logic belongs in the other `tools/` modules.
+- `examples/` may import production code; production code must not import
+  `examples/`.

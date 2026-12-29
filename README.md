@@ -9,6 +9,16 @@ LLM agents, retrieval-augmented generation and interactive visualization.
 Built on two public datasets: NASA Battery Aging (4 cells) and
 MetroPT-3 (one metro-train air compressor with reported failures).
 
+## Current Status
+
+| Module | Data and detection | Agent tools and evaluation | REST API and dashboard |
+|---|:---:|:---:|:---:|
+| Battery | Done | Done | Done |
+| Air compressor | Done | Done | Not built; available through the AI chat |
+
+Main entry points: `agent/langgraph_agent.py` (Agent), `api/main.py`
+(backend) and `frontend/app.py` (dashboard).
+
 ## Project Highlights
 
 | Metric | Result |
@@ -182,6 +192,21 @@ method to use, so these scores are optimistic.
 
 Citation traceability is not semantic faithfulness.
 
+### Is vector retrieval needed here?
+
+Not at the current size. The knowledge base has 22 chunks, about 3,700
+characters, and would fit directly in the prompt. On the 7 retrieval
+cases, plain keyword matching (character TF-IDF, original question as
+the query) also finds every relevant chunk in its top 3.
+
+The RAG module is therefore a pipeline prototype. It provides citable
+chunk IDs and can take larger manuals later, but this project does not
+show a quality gain from embeddings.
+
+```bash
+./scripts/run_project.sh python -m evaluation.retrieval_baseline --dense
+```
+
 ## Docker Optimization
 
 Linux uses CPU-only PyTorch while macOS retains native MPS support.
@@ -320,7 +345,7 @@ Score an existing raw report without additional LLM calls:
 
 ```text
 industrial-diagnostic-agent/
-├── agent/          # Agent orchestration and memory
+├── agent/          # LangGraph agent and system prompt
 ├── api/            # FastAPI routes and sessions
 ├── database/       # Database schema and connections
 ├── repositories/   # Data access
@@ -333,6 +358,7 @@ industrial-diagnostic-agent/
 ├── frontend/       # Streamlit dashboard
 ├── tests/          # Automated tests
 ├── scripts/        # Runtime and deployment scripts
+├── examples/       # Learning steps and debugging helpers
 └── docs/           # Architecture and development history
 ```
 
@@ -349,6 +375,8 @@ industrial-diagnostic-agent/
 
 - Compressor results come from one machine, one failure type (air leak)
   and three test failures. They do not show general fault diagnosis.
+- The knowledge base is very small, so it cannot show a benefit of
+  vector retrieval over keyword search or full-context prompting.
 - Small leaks may stay below the 95% alert threshold.
 - Only four batteries are available, and full-discharge features almost
   directly encode SOH.

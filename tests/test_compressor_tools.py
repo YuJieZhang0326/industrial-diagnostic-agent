@@ -10,7 +10,7 @@ import database.connection as connection
 import repositories.battery_repository as battery_repository
 import tools.knowledge as knowledge_module
 
-from agent.basic_agent import SYSTEM_PROMPT
+from agent.prompts import SYSTEM_PROMPT
 
 from pipelines.inspect_compressor import FAILURE_WINDOWS
 from pipelines.load_compressor import save_minutes

@@ -7,7 +7,7 @@ import pytest
 
 from langchain_core.messages import AIMessage
 
-from agent.basic_agent import COMPRESSOR_RULES, SYSTEM_PROMPT
+from agent.prompts import COMPRESSOR_RULES, SYSTEM_PROMPT
 
 from evaluation.compressor_eval import (
     DATASET_PATH,

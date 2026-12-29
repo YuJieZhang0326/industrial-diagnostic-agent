@@ -423,7 +423,7 @@ def test_registered_anomaly_tool():
 
 def test_agent_module_import():
 
-    from agent.basic_agent import run_agent
+    from examples.basic_agent import run_agent
 
     assert callable(run_agent)
 

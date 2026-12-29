@@ -10,11 +10,11 @@ from langchain_core.documents import Document
 from rag.document_loader import load_documents
 from rag.text_splitter import split_documents
 from rag.embedding import embed_documents, embed_query
-from rag.retriever import retrieve
+from examples.brute_force_retriever import retrieve
 from rag.faiss_retriever import search_index
 
 import rag.embedding as embedding_module
-import rag.retriever as retriever_module
+import examples.brute_force_retriever as retriever_module
 import rag.vector_store as vector_store_module
 import tools.knowledge as knowledge_module
 

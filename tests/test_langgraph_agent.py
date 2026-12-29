@@ -13,7 +13,7 @@ from langgraph.graph import END
 from langgraph.errors import GraphRecursionError
 
 from agent import langgraph_agent
-from agent import graph_debug
+from examples import graph_debug
 
 from agent.langgraph_agent import (
     build_agent,
@@ -21,7 +21,7 @@ from agent.langgraph_agent import (
     run_graph_agent
 )
 
-from agent.memory_agent import (
+from examples.memory_agent import (
     build_memory_agent,
     run_conversation
 )

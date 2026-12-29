@@ -22,7 +22,7 @@ from langgraph.errors import GraphRecursionError
 from llm.langchain_client import create_chat_model
 from tools.langchain_tools import LANGCHAIN_TOOLS
 
-from agent.basic_agent import SYSTEM_PROMPT
+from agent.prompts import SYSTEM_PROMPT
 
 
 logger = logging.getLogger(__name__)

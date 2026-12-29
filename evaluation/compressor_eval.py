@@ -30,7 +30,7 @@ from langchain_core.messages import (
 from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from agent.basic_agent import COMPRESSOR_RULES, SYSTEM_PROMPT
+from agent.prompts import COMPRESSOR_RULES, SYSTEM_PROMPT
 from agent.langgraph_agent import build_agent
 
 from tools.compressor import parse_window
